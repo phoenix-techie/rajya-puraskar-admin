@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="icon" href="logo.png"><title>KSBSG Rajya Puraskar 2K26 Admin</title>
+<style>
+:root{--blue:#1d3f94;--yel:#f6c414;--ink:#18213a;--mut:#56607a;--line:#d5dae6;--pale:#eef1f8;--ok:#176b3a;--bad:#b3261e}
+*{box-sizing:border-box;min-width:0}body{margin:0;font:16px/1.5 'Segoe UI',system-ui,'Noto Sans Malayalam',sans-serif;color:var(--ink);background:#fff}
+header{background:var(--blue);color:#fff;border-bottom:8px solid var(--yel);padding:14px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+header h1{font-size:21px;margin:0;flex:1 1 260px}header button{background:none;color:#fff;border-color:#fff}
+nav{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);padding:0 12px}nav button{border:0;border-bottom:4px solid transparent;border-radius:0;color:var(--mut);flex:none}nav button[aria-current=page]{color:var(--blue);border-color:var(--blue)}
+main{padding:20px;max-width:1240px;margin:auto}h2{font-size:21px;margin:0 0 12px}h3{font-size:17px;margin:28px 0 8px}
+button,input,select{font:inherit;min-height:44px;border-radius:6px}button{border:1px solid var(--blue);background:#fff;color:var(--blue);padding:6px 14px;font-weight:600;cursor:pointer}button.pri{background:var(--blue);color:#fff}button.bad{color:var(--bad);border-color:var(--bad)}button:disabled{opacity:.5}
+input,select{border:1px solid #8993ab;padding:6px 10px;background:#fff;color:inherit;width:100%}input[type=checkbox]{width:20px;min-height:20px}:focus-visible{outline:3px solid var(--yel);outline-offset:1px}
+label{display:block;font-weight:600;margin:0}label input,label select{font-weight:400;display:block;margin-top:3px}label.c{display:flex;gap:10px;align-items:center}label.c input{margin:0}
+.bar,form{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}.bar>label,form>label{flex:1 1 190px;max-width:340px}form>label.c{align-self:center}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--pale);white-space:nowrap}td .b{display:flex;flex-wrap:wrap;gap:6px}
+.mut{color:var(--mut)}.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}
+dialog{border:0;border-radius:10px;padding:22px;width:min(560px,94vw)}dialog::backdrop{background:#0e1c4499}dialog form>label{flex:1 1 100%;max-width:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:6px;display:none;max-width:92vw;z-index:9}
+</style></head><body>
+<header><img src="logo.png" alt="" width="52" style="background:#fff;border-radius:8px;padding:3px"><h1>KSBSG Rajya Puraskar 2K26 Admin</h1><span id="who"></span><button id="cp" data-a="mypin" hidden>Change PIN</button><button id="out" hidden>Sign out</button></header>
+<nav id="nav"></nav><main id="main"><p>Loading…</p></main><dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script src="config.js"></script><script src="supabase.js"></script>
+<script>
+'use strict';{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),PER=50;
+const ST={draft:'Draft',submitted:'Waiting for district',returned:'Returned to school',district_approved:'Waiting for state',state_approved:'Approved by state'};
+const has=p=>me.perms.includes(p);
+const tabs=()=>[['Candidates','candidates.view'],['Marks','marks.enter'],['Results','results.view'],['Centres','centres.manage'],['Subjects','subjects.manage'],['Schools','schools.manage'],['Dates','settings.manage']].filter(x=>has(x[1])).map(x=>x[0]).concat(me.role==='state'?['Users','Roles','Data']:[]);
+const TK='rp-token',token=()=>{try{return sessionStorage.getItem(TK)}catch{return mem}},keep=t=>{mem=t;try{t?sessionStorage.setItem(TK,t):sessionStorage.removeItem(TK)}catch{}};
+let mem=null,sb,me,set,tab,page=0,f={},rows=[],tt,lists;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',5000)};
+async function api(action,args){if(!token()){login();throw new Error('Please sign in again.')}
+  // text/plain keeps this a "simple" request, which Apps Script web apps can answer across origins
+  const r=await fetch(window.SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:token(),action,args})});
+  const j=await r.json();if(!j.ok){if(j.error==='Please sign in again.'){keep(null);login(j.error)}throw new Error(j.error)}return j.data}
+const opt=(a,v,first)=>(first!==undefined?`<option value="">${first}</option>`:'')+a.map(([k,t])=>`<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(t)}</option>`).join('');
+const table=(h,r)=>r.length?`<div class="scroll"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="mut">Nothing here yet.</p>';
+const vals=el=>Object.fromEntries([...el.elements].filter(i=>i.name).map(i=>[i.name,i.type==='checkbox'?i.checked:i.value.trim()]));
+const pager=n=>`<div class="bar"><span>${n} in total</span>${page?'<button data-a="prev">Previous</button>':''}${(page+1)*PER<n?'<button data-a="next">Next</button>':''}</div>`;
+const like=q=>'%'+q.replace(/[%_,()\\"]/g,' ')+'%';
+const when=d=>d?new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'not set';
+const local=d=>{if(!d)return'';const x=new Date(d);return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+function dialog(h,save){$('#dlg').innerHTML=h;$('#dlg').showModal();const fm=$('#dlg form');if(fm)fm.onsubmit=async e=>{e.preventDefault();const b=fm.querySelector('.pri,.bad');b.disabled=true;try{const more=await save(vals(fm),fm);$('#dlg').close();toast('Saved');await draw();if(typeof more==='string')dialog(more)}catch(x){toast(x.message)}b.disabled=false}}
+const confirmIt=(t,yes,fn)=>dialog(`<h2>${esc(t)}</h2><form><button class="pri">${yes}</button><button type="button" data-a="close">Cancel</button></form>`,fn);
+const end='<button class="pri">Save</button><button type="button" data-a="close">Cancel</button>';
+
+const V={
+async Candidates(){
+  const r=await api('candidates.list',{page,q:f.q,status:f.st});rows=r.rows;
+  const list=Object.entries(ST).filter(([k])=>me.scope!=='district'||k!=='draft');
+  return`<h2>Candidates</h2>${me.scope==='school'?`<p>Entry closes: ${when(set.entry_until)}. Changes: ${set.changes_from?when(set.changes_from)+' to '+when(set.changes_until):'not open'}.</p>`:''}
+  <div class="bar"><label>Search name<input id="q" value="${esc(f.q)}"></label><label>Status<select id="st">${opt(list,f.st,'All')}</select></label>${r.can_add?'<button class="pri" data-a="cand">Add candidate</button>':''}${rows.some(k=>k.can_approve)?`<button data-a="all">Approve all on this page</button>`:''}</div>`+
+  table(['Name','Section','School','Status',''],rows.map((k,i)=>[`${esc(k.name)}<br><span class="mut">${[k.reg_no,k.bsg_id&&'BSG '+k.bsg_id].filter(Boolean).map(esc).join(', ')}</span>`,k.section==='guide'?'Guide':'Scout',`${esc(k.school)}<br><span class="mut">${esc(k.district)}</span>`,(ST[k.status]||esc(k.status))+(k.return_note&&k.status==='returned'?`<br><span class="fail">${esc(k.return_note)}</span>`:'')+(k.centre?`<br><span class="mut">${esc(k.centre)}</span>`:''),
+  `<div class="b">${k.can_approve?`<button class="pri" data-a="ok" data-i="${i}">Approve</button>`:''}${k.can_return&&k.status!=='returned'?`<button class="bad" data-a="ret" data-i="${i}">Return</button>`:''}${k.has_photo?`<button data-a="photo" data-i="${i}">Photo</button>`:''}${k.can_edit?`<button data-a="cand" data-i="${i}">Edit</button>`:''}${k.can_send?`<button class="pri" data-a="send" data-i="${i}">Send to district</button>`:''}${k.can_delete?`<button class="bad" data-a="delc" data-i="${i}">Delete</button>`:''}</div>`]))+pager(r.total)},
+async Marks(){
+  const subs=lists.subjects;
+  if(!subs.length)return'<h2>Marks</h2><p>No subject is assigned yet.</p>';const s=subs.find(x=>x.id==f.sub)||subs[0];f.sub=s.id;f.subj=s;
+  const r=await api('marks.list',{subject_id:s.id,page,q:f.q});rows=r.rows;
+  return`<h2>Marks</h2>${me.scope!=='all'&&!set.marks_open?'<p class="fail">Mark entry is closed by the state.</p>':''}<div class="bar"><label>Subject<select id="sub">${opt(subs.map(x=>[x.id,x.name]),s.id)}</select></label><label>Search name<input id="q" value="${esc(f.q)}"></label></div><p>Maximum ${s.max_mark}, pass ${s.pass_mark}. Type A for absent. Each mark saves when you leave the box.</p>`+
+  table(['Register no.','Name','Centre','Mark'],rows.map(k=>[esc(k.reg_no),esc(k.name),esc(k.centre),`<input style="width:90px" data-m="${esc(k.id)}" aria-label="Mark for ${esc(k.name)}" value="${esc(k.mark)}">`]))+pager(r.total)},
+async Results(){
+  const r=await api('results.list',{page,q:f.q,result:f.res});if(!r.published)return'<h2>Results</h2><p>Results are not published yet.</p>';
+  return`<h2>Results</h2><div class="bar"><label>Search name<input id="q" value="${esc(f.q)}"></label><label>Result<select id="res">${opt([['pass','Pass'],['fail','Fail'],['pending','Pending']],f.res,'All')}</select></label>${has('results.download')?'<button data-a="csv">Download list (CSV)</button>':''}</div>`+
+  table(['Register no.','Name','Section','School','District','Total','Result'],r.rows.map(k=>[esc(k.reg_no),esc(k.name),esc(k.section),esc(k.school),esc(k.district),k.total,`<span class="${esc(k.result)}">${esc(k.result)}</span>`]))+pager(r.total)},
+async Centres(){const r=await api('centres.list');rows=r.centres;f.du=r.duties;
+  return`<h2>Exam centres</h2><button class="pri" data-a="cen">Add centre</button>`+table(['Centre','District','Date','Chief examiner',''],rows.map((c,i)=>[esc(c.name),esc(c.district),esc(c.exam_date),esc(c.chief)||'Not chosen',`<button data-a="cen" data-i="${i}">Edit</button>`]))+
+  `<h3>Examiners</h3><button class="pri" data-a="duty">Assign examiner</button>`+table(['Examiner','Centre','Subject',''],r.duties.map((d,i)=>[esc(d.user),esc(d.centre),esc(d.subject),`<button class="bad" data-a="undu" data-i="${i}">Remove</button>`]))},
+async Subjects(){rows=lists.subjects;return`<h2>Subjects</h2><button class="pri" data-a="subj">Add subject</button>`+table(['Subject','Maximum','Pass mark',''],rows.map((s,i)=>[esc(s.name),s.max_mark,s.pass_mark,`<button data-a="subj" data-i="${i}">Edit</button>`]))},
+async Schools(){rows=lists.schools;return`<h2>Schools</h2><button class="pri" data-a="school">Add school</button>`+table(['School','District'],rows.map(x=>[esc(x.name),esc(x.district)]))},
+async Users(){const r=await api('users.list',{page});rows=r.rows;const role=id=>lists.roles.find(x=>x.id===id)?.label||id;
+  return`<h2>Users</h2><p>Add a person by BSG ID. A one time PIN is shown once; they change it at the first sign-in.</p><div class="bar"><button class="pri" data-a="user">Add person</button><button data-a="school">Add school</button></div>`+table(['Name','BSG ID','Role','Belongs to',''],rows.map((u,i)=>[esc(u.name),esc(u.bsg_id),u.main?'Main admin':esc(role(u.role)),esc(u.belongs),u.main?'Protected':`<div class="b"><button data-a="user" data-i="${i}">Edit</button>${u.bsg_id?`<button data-a="pin" data-i="${i}">New PIN</button>`:''}</div>`]))+pager(r.total)},
+async Roles(){rows=lists.roles;const name=id=>lists.permissions.find(p=>p.id===id)?.label||id;
+  return`<h2>Roles</h2><p>The State role always has every permission. Only State can manage users, roles and data.</p><button class="pri" data-a="role">Create role</button>`+table(['Role','Sees data of','Can',''],rows.map((r,i)=>[esc(r.label),esc(lists.scopes[r.scope]),r.perms.map(p=>esc(name(p))).join(', ')||'Nothing',r.id==='state'?'Fixed':`<div class="b"><button data-a="role" data-i="${i}">Edit</button>${r.builtin?'':`<button class="bad" data-a="delr" data-i="${i}">Delete</button>`}</div>`]))},
+async Data(){return`<h2>Data</h2><h3>Sample data for testing</h3><p>Made-up schools, people, marks and photos, all labelled "fictional". Delete them before going live. Real entries are not touched.</p><div class="bar"><button class="pri" data-a="sload">Load sample data</button><button class="bad" data-a="sdel">Delete sample data</button></div><h3>Delete all data and start again</h3><p>Removes all schools, centres, examiners' duties, subjects, candidates, marks and history. Users, roles, dates and districts stay, but school users must be given their school again. A backup copy of the sheet is made first. Photos go to Drive trash.</p><button class="bad" data-a="wipe">Delete all data</button>`},
+async Dates(){return`<h2>Dates and controls</h2><form id="dates"><label>Schools can enter until<input type="datetime-local" name="entry_until" value="${local(set.entry_until)}"></label><label>Changes allowed from<input type="datetime-local" name="changes_from" value="${local(set.changes_from)}"></label><label>Changes allowed until<input type="datetime-local" name="changes_until" value="${local(set.changes_until)}"></label><label>Total marks needed to pass<input name="total_pass_mark" inputmode="decimal" value="${set.total_pass_mark}"></label><label class="c"><input type="checkbox" name="marks_open"${set.marks_open?' checked':''}>Mark entry open</label><label class="c"><input type="checkbox" name="results_published"${set.results_published?' checked':''}>Results visible to schools and districts</label><button class="pri">Save</button></form><p>If a school changes an entry during the change dates, it goes back to the district to be verified again.</p>`}};
+
+// Shrinks any picture to a JPG of 1 MB or less before it leaves the computer.
+async function jpeg(file){const img=await createImageBitmap(file,{imageOrientation:'from-image'});const c=document.createElement('canvas');
+  for(let side=1600,q=.9;side>=400;side*=.8,q-=.05){const k=Math.min(1,side/Math.max(img.width,img.height));c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    const d=c.toDataURL('image/jpeg',q);if((d.length-d.indexOf(',')-1)*.75<=1048000)return d}
+  throw new Error('This photo could not be made smaller than 1 MB.')}
+const opts=(a,v,first)=>opt(a.map(x=>[x.id,x.name]),v,first);
+const save=(action,extra)=>v=>api(action,{...v,...extra}).then(reload);
+async function reload(){lists=await api('lists')}
+const pinInput=(n,l,a)=>`<label>${l}<input type="password" name="${n}" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="${a}"></label>`;
+const pinFields=pinInput('old','Current PIN','current-password')+pinInput('pin','New PIN (4 digits)','new-password')+pinInput('again','New PIN again','new-password');
+const pinCard=r=>`<h2>One time PIN</h2><p>${esc(r.bsg_id)}</p><p style="font-size:32px;font-weight:700;letter-spacing:6px">${esc(r.pin)}</p><p>Give it to this person only. It is not shown again.</p><button data-a="close">Done</button>`;
+const SAY={wrong:'Wrong BSG ID or PIN.',wait:'Too many wrong tries. Wait 15 minutes.',locked:'This login is locked. Ask the state office for a new PIN.',weak:'Choose a harder PIN that differs from the current one.',signin:'Please sign in again.'};
+async function rpc(n,a){const{data,error}=await sb.rpc(n,a);if(error)throw new Error('Could not connect. Try again.');if(data?.error)throw new Error(SAY[data.error]||'Something went wrong.');return data}
+async function changePin(v){if(v.pin!==v.again)throw new Error('The two new PINs differ.');await rpc('rp_change_pin',{p_token:token(),p_old:v.old,p_new:v.pin})}
+async function signOut(){const t=token();keep(null);if(t)await sb.rpc('rp_logout',{p_token:t})}
+function forceChange(){$('#nav').innerHTML='';$('#out').hidden=false;$('#cp').hidden=true;$('#main').innerHTML=`<h2>Set your own PIN</h2><p>Change the one time PIN before you continue.</p><form id="newpin">${pinFields}<button class="pri">Save PIN</button></form>`}
+const A={
+close(){$('#dlg').close()},prev(){page--;draw()},next(){page++;draw()},
+cand(k){let id=k?.id;const st=me.scope==='all';dialog(`<h2>${k?'Edit':'Add'} candidate</h2><form><label>Name<input name="name" required value="${esc(k?.name)}"></label><label>BSG ID<input name="bsg_id" value="${esc(k?.bsg_id)}" pattern="[A-Za-z0-9_\\-]*"></label><label>Section<select name="section">${opt([['scout','Scout'],['guide','Guide']],k?.section)}</select></label><label>Gender<select name="gender">${opt([['M','Male'],['F','Female']],k?.gender,'Not chosen')}</select></label><label>Date of birth<input type="date" name="date_of_birth" value="${esc(k?.date_of_birth)}"></label>${st?`<label>Exam centre<select name="centre_id">${opts(lists.centres,k?.centre_id,'Not chosen')}</select></label>`:''}<label>Photo (needs BSG ID)<input type="file" name="photo" accept="image/*"></label>${end}</form>`,async(v,fm)=>{
+  const file=fm.elements.photo.files[0];delete v.photo;if(file&&!v.bsg_id)throw new Error('Enter the BSG ID to add a photo.');
+  const data=file&&await jpeg(file);id=(await api('candidates.save',{...v,id})).id;   // id is kept so a retry does not add the child twice
+  if(data)await api('photo.upload',{id,data})})},
+async photo(k){const r=await api('photo.get',{id:k.id});dialog(`<h2>${esc(k.name)}</h2><img src="${esc(r.data)}" alt="Photo of ${esc(k.name)}" style="max-width:100%;max-height:60vh"><p><button data-a="close">Close</button></p>`)},
+send(k){confirmIt('Send '+k.name+' to the district?','Send',()=>api('candidates.send',{id:k.id}))},
+delc(k){confirmIt('Delete '+k.name+'? This cannot be undone here.','Delete',()=>api('candidates.delete',{id:k.id}))},
+ok(k){confirmIt('Approve '+k.name+'?','Approve',()=>api('candidates.approve',{ids:[k.id]}))},
+ret(k){dialog(`<h2>Return ${esc(k.name)}</h2><form><label>What should the school correct?<input name="note" required maxlength="300"></label><button class="bad">Return to school</button><button type="button" data-a="close">Cancel</button></form>`,v=>api('candidates.return',{id:k.id,...v}))},
+all(){const ids=rows.filter(k=>k.can_approve).map(k=>k.id);confirmIt('Approve '+ids.length+' candidates?','Approve all',()=>api('candidates.approve',{ids}))},
+cen(c){dialog(`<h2>Exam centre</h2><form><label>Name<input name="name" required value="${esc(c?.name)}"></label><label>District<select name="district_id" required>${opts(lists.districts,c?.district_id)}</select></label><label>Exam date<input type="date" name="exam_date" value="${esc(c?.exam_date)}"></label><label>Chief examiner<select name="chief_id">${opts(lists.chiefs,c?.chief_id,'Not chosen')}</select></label>${end}</form>`,save('centres.save',{id:c?.id}))},
+duty(){if(!lists.centres.length||!lists.subjects.length||!lists.examiners.length)return toast('Add a centre, a subject and an examiner first.');dialog(`<h2>Assign examiner</h2><form><label>Examiner<select name="user_id">${opts(lists.examiners)}</select></label><label>Centre<select name="centre_id">${opts(lists.centres)}</select></label><label>Subject<select name="subject_id">${opts(lists.subjects)}</select></label>${end}</form>`,save('duties.add'))},
+undu(_,i){const d=f.du[i];confirmIt('Remove '+d.user+' from '+d.subject+'?','Remove',()=>api('duties.remove',{user_id:d.user_id,centre_id:d.centre_id,subject_id:d.subject_id}))},
+subj(s){dialog(`<h2>Subject</h2><form><label>Name<input name="name" required value="${esc(s?.name)}"></label><label>Maximum mark<input name="max_mark" type="number" step="0.5" min="1" required value="${s?.max_mark??''}"></label><label>Pass mark<input name="pass_mark" type="number" step="0.5" min="0" required value="${s?.pass_mark??''}"></label>${end}</form>`,save('subjects.save',{id:s?.id}))},
+school(){dialog(`<h2>Add school</h2><form><label>District<select name="district_id">${opts(lists.districts)}</select></label><label>School name<input name="name" required></label>${end}</form>`,save('schools.save'))},
+sload(){confirmIt('Load sample data?','Load',()=>api('sample.load').then(reload))},
+sdel(){confirmIt('Delete all sample data and sample photos?','Delete sample data',()=>api('sample.delete').then(reload))},
+wipe(){dialog(`<h2>Delete all data?</h2><p class="fail">Every candidate, mark, school and centre will be removed. A backup copy of the sheet is made first.</p><form><label>Type DELETE ALL<input name="confirm" required autocomplete="off"></label><button class="bad">Delete all data</button><button type="button" data-a="close">Cancel</button></form>`,async v=>{if(v.confirm!=='DELETE ALL')throw new Error('Type DELETE ALL to confirm');for(let resume=false;(await api('data.wipe',{...v,resume})).more;)resume=true;await reload()})},
+role(r){const P=lists.permissions;dialog(`<h2>${r?'Edit':'Create'} role</h2><form><label>Role name<input name="label" required maxlength="40" value="${esc(r?.label)}"></label><label>Sees data of<select name="scope">${opt(Object.entries(lists.scopes),r?.scope||'school')}</select></label><fieldset style="width:100%"><legend>Can</legend>${P.map(p=>`<label class="c" data-s="${p.scopes.join(' ')}"><input type="checkbox" name="${p.id}"${r?.perms.includes(p.id)?' checked':''}>${esc(p.label)}</label>`).join('')}</fieldset>${end}</form>`,v=>api('roles.save',{id:r?.id,label:v.label,scope:v.scope,permissions:P.filter(p=>v[p.id]&&p.scopes.includes(v.scope)).map(p=>p.id)}).then(reload));
+  const sc=$('#dlg [name=scope]'),show=()=>document.querySelectorAll('#dlg [data-s]').forEach(e=>e.style.display=e.dataset.s.split(' ').includes(sc.value)?'':'none');sc.onchange=show;show()},
+delr(r){confirmIt('Delete the role '+r.label+'?','Delete',()=>api('roles.delete',{id:r.id}).then(reload))},
+user(u){dialog(`<h2>${u?'Edit':'Add'} person</h2><form><label>BSG ID<input name="bsg_id" required pattern="([Bb][Ss][Gg])?[0-9]{9}" placeholder="BSG and 9 digits" value="${esc(u?.bsg_id)}"${u?.bsg_id?' readonly':''}></label><label>Name<input name="name" required value="${esc(u?.name)}"></label><label>Phone<input name="phone" value="${esc(u?.phone)}"></label><label>Role<select name="role">${opt(lists.roles.map(r=>[r.id,r.label]),u?.role||'school')}</select></label><label>District (district roles only)<select name="district_id">${opts(lists.districts,u?.district_id)}</select></label><label>School (school roles only)<select name="school_id">${opts(lists.schools,u?.school_id,'Not chosen')}</select></label>${end}</form>`,async v=>{const r=await api('users.save',{...v,email:u?.email||''});await reload();if(r.pin)return pinCard(r)})},
+pin(u){confirmIt('Give '+u.name+' a new PIN? The old one stops working.','New PIN',async()=>pinCard(await api('users.reset_pin',{bsg_id:u.bsg_id})))},
+mypin(){dialog(`<h2>Change PIN</h2><form>${pinFields}<button class="pri">Save</button><button type="button" data-a="close">Cancel</button></form>`,changePin)},
+async csv(){const o=(await api('results.list',{q:f.q,result:f.res,all:true})).rows;
+  const c=v=>{let s=String(v??'');if(/^[=+\-@\t]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},h=['reg_no','name','section','school','district','total','result'];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[h,...o.map(k=>h.map(x=>k[x]))].map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv'}));a.download='rajya-puraskar-results.csv';a.click()}};
+
+async function draw(){try{const who=await api('me');me=who.me;set=who.settings;if(!tabs().includes(tab))tab=tabs()[0];const t=tab,h=await V[t]();if(t!==tab)return;$('#main').innerHTML=h;$('#nav').innerHTML=tabs().map(x=>`<button data-t="${x}"${x===tab?' aria-current="page"':''}>${x}</button>`).join('')}catch(x){toast(x.message);$('#main').innerHTML='<p>Could not load. Check the internet connection and reload.</p>'}}
+function login(m=''){me=null;$('#nav').innerHTML='';$('#who').textContent='';$('#out').hidden=true;$('#cp').hidden=true;$('#main').innerHTML=`<h2>Sign in</h2><p>For authorised officials only.</p><form id="login"><label>BSG ID<input name="bsg" required autocomplete="username" placeholder="BSG and 9 digits" pattern="([Bb][Ss][Gg])?[0-9]{9}"></label>${pinInput('pin','PIN (4 digits)','current-password')}<button class="pri">Sign in</button></form><p class="fail" role="alert">${esc(m)}</p><p><a href="privacy.html">Privacy policy</a></p>`}
+async function start(){if(!token())return login();try{const w=await rpc('rp_whoami',{p_token:token()});if(!w)throw new Error(SAY.signin);if(w.must_change)return forceChange();const r=await api('me');me=r.me;set=r.settings;await reload();tab=tabs()[0];f={};page=0;$('#who').textContent=me.name+', '+me.role_label+' ('+me.bsg_id+')';$('#out').hidden=false;$('#cp').hidden=false;draw()}catch(x){await signOut();login(x.message)}}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='out'){await signOut();return login()}if(b.dataset.t){tab=b.dataset.t;page=0;f={};return draw()}if(b.dataset.a){const i=b.dataset.i;try{await A[b.dataset.a](i===undefined?undefined:rows[i],i)}catch(x){toast(x.message)}}});
+document.addEventListener('submit',async e=>{if(e.target.id==='login'){e.preventDefault();const v=vals(e.target),bsg=(/^[0-9]/.test(v.bsg)?'BSG':'')+v.bsg.toUpperCase();try{const r=await rpc('rp_login',{p_bsg:bsg,p_pin:v.pin});keep(r.token);start()}catch(x){login(x.message)}}
+  if(e.target.id==='newpin'){e.preventDefault();try{await changePin(vals(e.target));toast('PIN changed');start()}catch(x){toast(x.message)}}
+  if(e.target.id==='dates'){e.preventDefault();const v=vals(e.target);for(const k of['entry_until','changes_from','changes_until'])v[k]=v[k]?new Date(v[k]).toISOString():null;v.total_pass_mark=Number(v.total_pass_mark)||0;try{await api('settings.save',v);toast('Saved');draw()}catch(x){toast(x.message)}}});
+document.addEventListener('change',async e=>{const t=e.target;if(['q','st','sub','res'].includes(t.id)){f[t.id]=t.value.trim();page=0;return draw()}
+  if(t.dataset.m){const v=t.value.trim().toUpperCase(),n=Number(v),A=v==='A';t.style.borderColor='';try{if(!v)throw new Error('To correct a mark, type the new one.');if(!A&&!(n>=0&&n<=f.subj.max_mark))throw new Error('Not saved. Use 0 to '+f.subj.max_mark+', or A for absent.');await api('marks.save',{candidate_id:t.dataset.m,subject_id:f.subj.id,mark:v});t.style.borderColor='var(--ok)'}catch(x){t.style.borderColor='var(--bad)';toast(x.message)}}});
+if(!window.SUPABASE_URL||!window.SUPABASE_KEY||!window.SCRIPT_URL)$('#main').innerHTML='<h2>Not connected yet</h2><p>The database is not connected. Sign-in will open here once it is set up.</p><p><a href="privacy.html">Privacy policy</a></p>';
+else{sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_KEY);start()}
+}</script></body></html>
