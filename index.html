@@ -95,8 +95,10 @@ const KEEP=new Set(['me','insights','candidates.list','results.list','centres.li
 async function api(action,args={}){const key=action+JSON.stringify(args);if(replay&&key in seen)return seen[key];
   const tk=token();if(!tk)throw new Error(SAY.signin);
   const j=await raw('rp_api',{p_token:tk,p_action:action,p_args:args});
-  if(!j||!j.ok){const m=j?.error||'Something went wrong. Try again.';if(tk===token()){if(m===SAY.signin){clear();login(m)}else if(m==='Change your PIN first.')forceChange()}throw new Error(m)}
+  if(!j||!j.ok){const m=j?.error||'Something went wrong. Try again.';if(tk===token()){if(m===SAY.inactive)stopped(me?.bsg_id);if(m===SAY.signin||m===SAY.inactive){clear();login(m)}else if(m==='Change your PIN first.')forceChange()}throw new Error(m)}
   if(KEEP.has(action)&&!busyData)seen[key]=j.data;return j.data}
+// An inactive login must not open the offline list either; marks not sent yet stay on the phone.
+function stopped(bsg){if(bsg)Promise.resolve(window.RPMarks?.signOut?.({bsg})).catch(()=>{})}
 async function reload(){lists=await api('lists')}
 const relist=()=>reload().catch(()=>{});       // after a save that went through: an old list is no reason to report a failure
 // every page of a list
@@ -378,14 +380,14 @@ async function setLang(l){if(l===I18N.lang)return;I18N.set(l);chrome();header();
 
 /* ---------- start, sign in, lock ---------- */
 async function start(){const tk=token();if(!tk)return login(note);screen='load';loading();
-  try{const w=await rpc('rp_whoami',{p_token:tk});if(token()!==tk)return;if(!w||w.active===false){clear();return login(SAY.signin)}if(w.must_change)return forceChange();
+  try{const w=await rpc('rp_whoami',{p_token:tk});if(token()!==tk)return;if(!w||w.active===false){if(w)stopped(w.bsg_id);clear();return login(w?SAY.inactive:SAY.signin)}if(w.must_change)return forceChange();
     seen={};off=false;f={};page=0;shown=tab='';const[r]=await Promise.all([getMe(),reload()]);if(token()!==tk)return;store('localStorage',BK,r.me.bsg_id);
     if(creds){const p=creds;creds=null;await vault(p)}
     return tab?draw({fresh:1}):couldNot('This login has no role yet. Ask the state office.')}
   catch(x){if(token()!==tk||screen==='force')return;me=null;header();couldNot(x.message)}}
 async function signIn(v){const bsg=normal(v.bsg),pin=v.pin;let r;
   try{r=await rpc('rp_login',{p_bsg:bsg,p_pin:pin,p_device:device()},20000)}
-  catch(x){if(!(x.offline||x.down)||!window.RPMarks?.offlineLogin)throw x;let o;
+  catch(x){if(x.message===SAY.inactive)stopped(bsg);if(!(x.offline||x.down)||!window.RPMarks?.offlineLogin)throw x;let o;
     try{o=await RPMarks.offlineLogin({bsg,pin})}catch(y){throw x.down?x:y}
     clear();keep(o.token);me={perms:[],...o.me};set={};off=true;tab='Marks';store('localStorage',BK,bsg);header();return draw({fresh:1})}
   clear();keep(r.token);store('localStorage',BK,bsg);creds=pin;note='';return r.must_change?forceChange():start()}

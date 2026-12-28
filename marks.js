@@ -88,8 +88,9 @@ function idbStore(){
 // The queue is cut into pieces of 50 so that a submit writes a few kilobytes, however long the queue is.
 function appStore(R){
   let qs=null;const get=async k=>{const s=await R.get(k);return s==null?undefined:JSON.parse(s)},turn=fn=>inTurn('app',fn);
-  const load=async()=>{if(qs)return qs;const a=[];for(let i=0,c;(c=await get('q'+i));i++)a.push(c);return qs=a};
-  const put=async(i,c)=>{try{await R.set('q'+i,JSON.stringify(c));qs[i]=c}catch(e){qs=null;throw e}};
+  // 'qn' is the number of pieces: one that can never be read again must not hide the pieces behind it.
+  const load=async()=>{if(qs)return qs;const n=await get('qn')||0,a=[];for(let i=0,c;(c=await get('q'+i))||i<n;i++)a.push(c||[]);return qs=a};
+  const put=async(i,c)=>{try{const more=i>=qs.length;await R.set('q'+i,JSON.stringify(c));qs[i]=c;if(more)await R.set('qn',String(qs.length))}catch(e){qs=null;throw e}};
   return{
     kget:k=>turn(()=>get(k)),
     kupd:(k,fn)=>turn(async()=>{const old=await get(k),n=fn(old);if(n===null)await R.del(k);else if(n!==undefined)await R.set(k,JSON.stringify(n));return n===undefined?old:n}),
@@ -283,12 +284,12 @@ function frame(el){if(!document.getElementById('rpm-css')){const s=document.crea
   root.addEventListener('input',e=>{if(e.target.dataset.rf==='q'){const o=mode==='chief'?C:V;o.q=e.target.value;o.n=PAGE;mode==='chief'?chiefRows():rows()}});
   root.addEventListener('change',e=>{if(e.target.dataset.rf==='centre'){V.centre=e.target.value;home()}});
   root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.rf==='num'){e.preventDefault();act('typed')}})}
-async function open(o){const my=++seq;clearInterval(tick);Object.assign(X,{api:o.api,t:o.t,toast:o.toast,lang:o.lang});frame(o.el);
+async function open(o){const my=++seq;clearInterval(tick);Object.assign(X,{o,api:o.api,t:o.t,toast:o.toast,lang:o.lang});frame(o.el);
   if(o.me.scope==='chief'){mode='chief';if(!C||C.bsg!==o.me.bsg_id)C=chief0(o.me.bsg_id);tick=setInterval(()=>{if(live()&&!document.hidden)chiefLoad()},CHIEF_EVERY);chiefDraw();chiefLoad();return}
   mode='';if(o.me.scope!=='examiner')return show(`<p>${H('Not allowed')}</p>`);
   mode='exam';show(`<p>${H('Loading…')}</p>`);
   try{if(starting)await starting;await resume(o.me);if(my!==seq)return;if(V.bsg!==S.bsg)V=view0();V.bsg=S.bsg;persist()}
-  catch(e){if(my===seq){console.error('marks store',e);show(`<p class="fail">${H(NOSTORE)}</p>`)}return}
+  catch(e){if(my===seq){console.error('marks store',e);show(`<p class="fail">${H(NOSTORE)}</p><button type="button" class="pri" data-rm="reopen">${H('Try again')}</button>`)}return}
   q('.rpm-st').hidden=false;drawStatus();draw();
   tick=setInterval(()=>{if(!live()||!S)return;if(mono()-(S.listTry||0)>=LIST_EVERY)refresh();redraw()},20000);
   sync(true);refresh()}
@@ -342,7 +343,7 @@ async function submit(b){const s=S,i=item(),k=V.kid,m=V.mark;if(m==null)return;
   V.mark=null;V.fault='';V.q='';V.flash=there?'':T('{0}: submitted',k.reg_no||k.bsg_id);if(there)toast(T('This child already has a mark for this item.'));tell();
   const n=nextKid(k);V.kid=n;V.tab='todo';V.n=PAGE;go(n&&openState(i,V.centre).open?'pad':'list');drawStatus();sync()}
 async function scan(){let x;try{x=await window.RPNativeScan()}catch{return}if(!x||V.view!=='list')return;const f=norm(x),m=/BSG\d{9}/.exec(f),k=kids().find(k=>norm(k.bsg_id)===f)||m&&kids().find(k=>norm(k.bsg_id)===m[0]);k?openKid(k):toast(T('This child is not in the list of this centre.'))}
-function act(a,v,b){if(mode==='chief')return chiefAct(a,v,b);if(!S||V.saving)return;
+function act(a,v,b){if(mode==='chief')return chiefAct(a,v,b);if(a==='reopen')return open(X.o);if(!S||V.saving)return;
   ({home(){V.flash='';go('home')},item(){Object.assign(V,{item:v,q:'',tab:'todo',n:PAGE,flash:''});go('list')},tab(){V.tab=v;V.n=PAGE;rows()},more(){V.n+=PAGE;rows()},
     kid(){V.flash='';const k=S.kid.get(v);if(k)openKid(k)},list(){V.flash='';V.kid=V.mark=null;go('list')},skip(){V.flash='';const k=nextKid(V.kid);k?openKid(k):go('list')},scan,
     num(){V.mark=v;go('confirm')},typed(){const m=typed(Number(item().max_mark));if(m!==null){V.mark=m;go('confirm')}},absent(){V.mark='A';go('confirm')},again(){V.mark=null;V.fault='';go('pad')},submit(){submit(b)},
