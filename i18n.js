@@ -6,7 +6,7 @@ const KEY='rp-lang';let lang='ml';
 try{if(localStorage.getItem(KEY)==='en')lang='en'}catch{}
 const D={
 // header, sign in, PIN
-'KSBSG Rajya Puraskar 2K26':'KSBSG രാജ്യപുരസ്കാർ 2K26','Change PIN':'PIN മാറ്റുക','Sign out':'സൈൻ ഔട്ട്','Loading…':'തുറക്കുന്നു…','Language':'ഭാഷ','No internet':'ഇന്റർനെറ്റ് ഇല്ല',
+'KSBSG Rajya Puraskar 2K26':'KSBSG രാജ്യപുരസ്കാർ 2K26','Change PIN':'PIN മാറ്റുക','Delete account':'അക്കൗണ്ട് മായ്ക്കൽ','Sign out':'സൈൻ ഔട്ട്','Loading…':'തുറക്കുന്നു…','Language':'ഭാഷ','No internet':'ഇന്റർനെറ്റ് ഇല്ല',
 'Sign in':'സൈൻ ഇൻ','For authorised officials only.':'ചുമതലപ്പെട്ടവർക്ക് മാത്രം.','BSG and 9 digits':'BSG യും 9 അക്കവും','PIN (4 digits)':'PIN (4 അക്കം)','4 digits':'4 അക്കം','Privacy policy':'സ്വകാര്യതാ നയം',
 'Not connected yet':'ഇതുവരെ ബന്ധിപ്പിച്ചിട്ടില്ല','The database is not connected. Sign-in will open here once it is set up.':'ഡേറ്റാബേസ് ബന്ധിപ്പിച്ചിട്ടില്ല. അത് ഒരുക്കിക്കഴിഞ്ഞാൽ സൈൻ ഇൻ ഇവിടെ തുറക്കും.',
 'Set your own PIN':'സ്വന്തം PIN ഇടുക','Change the one time PIN before you continue.':'തുടരുന്നതിന് മുമ്പ് ഒറ്റത്തവണ PIN മാറ്റുക.','Save PIN':'PIN സേവ് ചെയ്യുക','Set the main admin PIN':'മെയിൻ അഡ്മിന്റെ PIN ഇടുക','Choose a PIN of 4 digits and type it twice. Keep it secret.':'4 അക്കമുള്ള ഒരു PIN തീരുമാനിച്ച് രണ്ട് തവണ എഴുതുക. ആരോടും പറയരുത്.','Go to sign in':'സൈൻ ഇൻ പേജിലേക്ക്',

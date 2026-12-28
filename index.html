@@ -30,7 +30,7 @@ dialog{border:0;border-radius:10px;padding:22px;width:min(560px,94vw);max-height
  table.list,.list tbody,.list tr{display:block;overflow-wrap:anywhere}.list thead{display:none}.list tr{border:1px solid var(--line);border-radius:8px;padding:8px 12px 10px;margin:0 0 12px}.list td{border:0;padding:4px 0;display:flex;gap:10px}.list td:before{content:attr(data-h);flex:0 0 96px;color:var(--mut);font-size:14px;line-height:1.7}.list td:first-child:before,.list td[data-h=""]:before{display:none}.list td>div{flex:1}.list td:first-child{font-size:17px}.list td.none{display:none}.list .pick.pri{width:100%;min-height:56px;font-size:17px}}
 </style></head><body>
 <header><img src="logo.png" alt="" width="52"><h1 id="h1">KSBSG Rajya Puraskar 2K26</h1><span id="lang" role="group" aria-label="Language"><button type="button" data-l="ml" lang="ml">മലയാളം</button><button type="button" data-l="en" lang="en">English</button></span><span id="who"></span><button type="button" id="cp" data-a="mypin" hidden></button><button type="button" id="out" data-a="out" hidden></button></header>
-<nav id="nav"></nav><main id="main"></main><dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<nav id="nav"></nav><main id="main"></main><p id="foot" hidden style="padding:8px 16px;text-align:center"></p><dialog id="dlg"></dialog><div id="toast" role="status"></div>
 <script src="config.js"></script><script src="supabase.js"></script><script src="i18n.js"></script><script src="marks.js"></script><script src="import.js"></script>
 <script>
 'use strict';{
@@ -347,7 +347,7 @@ function dutyForm(user,centre){const S=lists.subjects,had=rows.all,of=(u,c)=>had
 const tabs=()=>off?['Marks']:[has('insights.view')&&'Dashboard',field()&&'Marks',has('candidates.view')&&'Candidates',me.main&&!field()&&'Marks',has('results.view')&&'Results',has('subjects.manage')&&'Items',has('centres.manage')&&'Centres',has('schools.manage')&&'Units',(isState()||has('teachers.manage'))&&'Users',isState()&&'Roles',has('settings.manage')&&'Dates',isState()&&'Data'].filter(Boolean);
 const tabName=x=>x==='Candidates'?'Children':x==='Marks'&&!field()?'Correct a mark':x==='Users'&&!isState()?'Teachers':x;
 const nav=()=>{const n=$('#nav');n.innerHTML=tabs().map(x=>`<button type="button" data-t="${x}"${x===tab?' aria-current="page"':''}>${T(tabName(x))}</button>`).join('');const b=$('[aria-current]',n);if(b)n.scrollLeft=b.offsetLeft-n.offsetLeft-(n.clientWidth-b.offsetWidth)/2};
-const header=()=>{$('#who').textContent=me?`${me.name}, ${rl(me.role_label)} (${me.bsg_id})${off?' · '+t('No internet'):''}`:'';$('#out').hidden=!me&&screen!=='force';$('#cp').hidden=!me||off};
+const header=()=>{$('#who').textContent=me?`${me.name}, ${rl(me.role_label)} (${me.bsg_id})${off?' · '+t('No internet'):''}`:'';$('#out').hidden=!me&&screen!=='force';$('#cp').hidden=!me||off;$('#foot').hidden=!me;$('#foot').innerHTML=me?`<a href="privacy.html">${T('Privacy policy')}</a> · <a href="privacy.html#delete-account">${T('Delete account')}</a>`:''};
 const leaveModule=()=>{if(shown==='Marks')try{window.RPMarks?.close?.()}catch(x){console.warn(x)}};
 function show(v){leaveModule();rows=v.rows||[];$('#main').innerHTML=v.h;v.after?.()}
 const loading=()=>$('#main').innerHTML=`<p class="work">${T('Loading…')}</p>`;

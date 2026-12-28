@@ -2,7 +2,7 @@
  * After an upload the next opening shows the new files at once; V need not change for that, only when a file is added or removed.
  * The copy is always replaced as a whole, so an old page never meets a new marks.js. Replies of the database and photos never pass through here. */
 'use strict';
-const V='rp-files-1',FILES=['index.html','i18n.js','marks.js','import.js','config.js','supabase.js','logo.png','privacy.html'],BASE=new URL('./',self.location).pathname,WAIT=4000;
+const V='rp-files-2',FILES=['index.html','i18n.js','marks.js','import.js','config.js','supabase.js','logo.png','privacy.html'],BASE=new URL('./',self.location).pathname,WAIT=4000;
 let copyUntil=0;                                       // the page itself came from the copy: its files come from there too
 const load=async name=>{const r=await fetch(BASE+name,{cache:'no-cache'});if(!r.ok&&r.status!==404)throw new Error('busy');return r};
 const kept=async name=>(await caches.open(V)).match(BASE+name);
