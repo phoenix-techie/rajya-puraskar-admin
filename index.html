@@ -1,165 +1,422 @@
 <!DOCTYPE html>
 <html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<link rel="icon" href="logo.png"><title>KSBSG Rajya Puraskar 2K26 Admin</title>
+<link rel="icon" href="logo.png"><title>KSBSG Rajya Puraskar 2K26</title>
 <style>
 :root{--blue:#1d3f94;--yel:#f6c414;--ink:#18213a;--mut:#56607a;--line:#d5dae6;--pale:#eef1f8;--ok:#176b3a;--bad:#b3261e}
-*{box-sizing:border-box;min-width:0}body{margin:0;font:16px/1.5 'Segoe UI',system-ui,'Noto Sans Malayalam',sans-serif;color:var(--ink);background:#fff}
+*{box-sizing:border-box;min-width:0}body{margin:0;font:16px/1.5 'Segoe UI',system-ui,'Noto Sans Malayalam',sans-serif;color:var(--ink);background:#fff;overflow-wrap:anywhere}
+[hidden]{display:none!important}
 header{background:var(--blue);color:#fff;border-bottom:8px solid var(--yel);padding:14px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
-header h1{font-size:21px;margin:0;flex:1 1 260px}header button{background:none;color:#fff;border-color:#fff}#lang{display:flex;align-items:center}#lang button{border-radius:0}#lang button:first-child{border-radius:6px 0 0 6px}#lang button:last-child{border-radius:0 6px 6px 0;border-left:0}#lang button[aria-pressed=true]{background:#fff;color:var(--blue)}
+header h1{font-size:21px;margin:0;flex:1 1 260px}header img{background:#fff;border-radius:8px;padding:3px}header button{background:none;color:#fff;border-color:#fff}#who:empty{display:none}
+#lang{display:flex;align-items:center}#lang button{border-radius:0}#lang button:first-child{border-radius:6px 0 0 6px}#lang button:last-child{border-radius:0 6px 6px 0;border-left:0}#lang button[aria-pressed=true]{background:#fff;color:var(--blue)}
 nav{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);padding:0 12px}nav button{border:0;border-bottom:4px solid transparent;border-radius:0;color:var(--mut);flex:none}nav button[aria-current=page]{color:var(--blue);border-color:var(--blue)}
-main{padding:20px;max-width:1240px;margin:auto}h2{font-size:21px;margin:0 0 12px}h3{font-size:17px;margin:28px 0 8px}
-button,input,select{font:inherit;min-height:44px;border-radius:6px}button{border:1px solid var(--blue);background:#fff;color:var(--blue);padding:6px 14px;font-weight:600;cursor:pointer}button.pri{background:var(--blue);color:#fff}button.bad{color:var(--bad);border-color:var(--bad)}button:disabled{opacity:.5}
-input,select{border:1px solid #8993ab;padding:6px 10px;background:#fff;color:inherit;width:100%}input[type=checkbox]{width:20px;min-height:20px}:focus-visible{outline:3px solid var(--yel);outline-offset:1px}
-label{display:block;font-weight:600;margin:0}label input,label select{font-weight:400;display:block;margin-top:3px}label.c{display:flex;gap:10px;align-items:center}label.c input{margin:0}
-.bar,form{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}.bar>label,form>label{flex:1 1 190px;max-width:340px}form>label.c{align-self:center}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--pale);white-space:nowrap}td .b{display:flex;flex-wrap:wrap;gap:6px}
-.mut{color:var(--mut)}.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}
-dialog{border:0;border-radius:10px;padding:22px;width:min(560px,94vw)}dialog::backdrop{background:#0e1c4499}dialog form>label{flex:1 1 100%;max-width:none}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:6px;display:none;max-width:92vw;z-index:9}
+main{padding:20px;max-width:1240px;margin:auto}main.wait{opacity:.55}h2{font-size:21px;margin:0 0 12px}h3{font-size:17px;margin:32px 0 8px}
+button,input,select{font:inherit;min-height:44px;border-radius:6px}button,.pick{border:1px solid var(--blue);background:#fff;color:var(--blue);padding:6px 14px;font-weight:600;cursor:pointer}button.pri,.pick.pri{background:var(--blue);color:#fff}button.bad{color:var(--bad);border-color:var(--bad)}button:disabled{opacity:.5}
+input,select{border:1px solid #8993ab;padding:6px 10px;background:#fff;color:inherit;width:100%}input[readonly]{background:var(--pale)}input[type=checkbox]{width:22px;min-height:22px;flex:none}:focus-visible,.pick:focus-within{outline:3px solid var(--yel);outline-offset:1px}
+label{display:block;font-weight:600;margin:0}label input,label select{font-weight:400;display:block;margin-top:3px}label.c{display:flex;gap:10px;align-items:center;min-height:44px}label.c input{margin:0}
+.bar,form{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}.bar>label,form>label{flex:1 1 190px;max-width:340px}.bar.mid{align-items:center}.bar.mid h2{margin:0;flex:1 1 auto}
+.pick{display:inline-flex;gap:8px;align-items:center;justify-content:center;border-radius:6px;min-height:44px;position:relative;overflow:hidden}.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;height:100%;font-size:0}.pick svg{width:22px;height:22px;flex:none}
+.thumb{padding:3px;min-width:44px}.thumb img{display:block;width:52px;height:64px;object-fit:cover;border-radius:4px}.thumb span{padding:0 10px}
+.scroll{overflow-x:auto;margin-top:12px}table{border-collapse:collapse;width:100%;overflow-wrap:break-word}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--pale);white-space:nowrap}td .b,div.b{display:flex;flex-wrap:wrap;gap:6px}
+.num th{white-space:normal;vertical-align:bottom}.num td,.num th{padding:9px 7px}.num .prog{width:40px;margin-right:5px}.num th button{padding:0;text-align:inherit;line-height:1.3}.num td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.num th:not(:first-child){text-align:right}.wide th:first-child,.wide td:first-child{position:sticky;left:0;background:#fff;min-width:130px;max-width:190px;box-shadow:1px 0 var(--line)}.wide th:first-child{background:var(--pale)}
+th button{border:0;background:none;padding:0 4px;color:inherit;font-weight:700}
+.mut{color:var(--mut);font-weight:400}.pass,.ok{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}.tag{display:inline-block;border:1px solid currentColor;border-radius:4px;padding:0 7px;font-size:14px;font-weight:600}.tag.bad{color:var(--bad)}.tag.ok{color:var(--ok)}.tag.mut{color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;margin:14px 0}.card{border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:6px;padding:10px 12px}.card>span{display:block;color:var(--mut);font-size:15px;line-height:1.35}.card b{display:block;font-size:26px;line-height:1.3;font-variant-numeric:tabular-nums}.card.hot{border-top-color:var(--bad)}.card.hot b{color:var(--bad)}
+.prog{display:inline-block;vertical-align:middle;width:72px;height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin-right:7px}.prog i{display:block;height:100%;background:var(--ok)}.card .prog{display:block;width:100%;margin:6px 0 2px}
+.work{display:flex;gap:8px;align-items:center}.work:before{content:'';width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:r 1s linear infinite;flex:none}@keyframes r{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.work:before{animation:none}}
+.note{background:var(--pale);border-left:4px solid var(--yel);padding:10px 12px;margin:12px 0}.big{font-size:34px;font-weight:700;letter-spacing:8px;margin:6px 0}
+dialog{border:0;border-radius:10px;padding:22px;width:min(560px,94vw);max-height:92vh;overflow:auto;color:inherit}dialog::backdrop{background:#0e1c4499}dialog form>label{flex:1 1 100%;max-width:none}fieldset{width:100%;border:1px solid var(--line);border-radius:6px;margin:0}legend{font-weight:600}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:6px;display:none;width:max-content;max-width:92vw;z-index:9}
+@media(max-width:640px){header{padding:10px 14px;gap:8px 12px}header h1{font-size:18px;flex:1 1 200px}header img{width:42px}main{padding:16px 14px}.cards{grid-template-columns:1fr 1fr;gap:10px}.bar>label{flex:1 1 45%;max-width:none}.bar>label.w{flex:1 1 60%}form>label{flex:1 1 100%;max-width:none}
+ table.list,.list tbody,.list tr{display:block;overflow-wrap:anywhere}.list thead{display:none}.list tr{border:1px solid var(--line);border-radius:8px;padding:8px 12px 10px;margin:0 0 12px}.list td{border:0;padding:4px 0;display:flex;gap:10px}.list td:before{content:attr(data-h);flex:0 0 96px;color:var(--mut);font-size:14px;line-height:1.7}.list td:first-child:before,.list td[data-h=""]:before{display:none}.list td>div{flex:1}.list td:first-child{font-size:17px}.list td.none{display:none}.list .pick.pri{width:100%;min-height:56px;font-size:17px}}
 </style></head><body>
-<header><img src="logo.png" alt="" width="52" style="background:#fff;border-radius:8px;padding:3px"><h1 id="h1">KSBSG Rajya Puraskar 2K26 Admin</h1><span id="lang" role="group" aria-label="Language"><button type="button" data-l="ml" lang="ml">മലയാളം</button><button type="button" data-l="en" lang="en">English</button></span><span id="who"></span><button id="cp" data-a="mypin" hidden>Change PIN</button><button id="out" hidden>Sign out</button></header>
-<nav id="nav"></nav><main id="main"><p>Loading…</p></main><dialog id="dlg"></dialog><div id="toast" role="status"></div>
-<script src="config.js"></script><script src="supabase.js"></script><script src="i18n.js"></script>
+<header><img src="logo.png" alt="" width="52"><h1 id="h1">KSBSG Rajya Puraskar 2K26</h1><span id="lang" role="group" aria-label="Language"><button type="button" data-l="ml" lang="ml">മലയാളം</button><button type="button" data-l="en" lang="en">English</button></span><span id="who"></span><button type="button" id="cp" data-a="mypin" hidden></button><button type="button" id="out" data-a="out" hidden></button></header>
+<nav id="nav"></nav><main id="main"></main><dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script src="config.js"></script><script src="supabase.js"></script><script src="i18n.js"></script><script src="marks.js"></script><script src="import.js"></script>
 <script>
 'use strict';{
-const t=I18N.t;
-const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),PER=50;
-const ST={draft:'Draft',submitted:'Waiting for district',returned:'Returned to school',district_approved:'Waiting for state',state_approved:'Approved by state'};
-const has=p=>me.perms.includes(p);
-const tabs=()=>[['Candidates','candidates.view'],['Marks','marks.enter'],['Results','results.view'],['Centres','centres.manage'],['Subjects','subjects.manage'],['Schools','schools.manage'],['Dates','settings.manage']].filter(x=>has(x[1])).map(x=>x[0]).concat(me.role==='state'?['Users','Roles','Data']:[]);
-const TK='rp-token',token=()=>{try{return sessionStorage.getItem(TK)}catch{return mem}},keep=t=>{mem=t;try{t?sessionStorage.setItem(TK,t):sessionStorage.removeItem(TK)}catch{}};
-let mem=null,replay=false,seen={},screen='load',shown,whoIs,note='',sb,me,set,tab,page=0,f={},rows=[],tt,lists;
+const t=I18N.t;I18N.add(window.RPMarks?.ML);I18N.add(window.RPImport?.ML);
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"'`]/g,c=>'&#'+c.charCodeAt(0)+';');
+const T=(...a)=>esc(t(...a));                 // interface text for HTML, everything in it escaped
+const PER=50,HOUR=36e5,LOCK=15*6e4;
+const ST={draft:'Draft',submitted:'Waiting for district',returned:'Returned to teacher',district_approved:'Waiting for state',state_approved:'Approved by state'};
+const SEC={scout:'Scout',guide:'Guide'},RES={pass:'Pass',fail:'Fail',pending:'Pending'},KIND={scout:'Scout Master',guide:'Guide Captain',both:'Both'};
+const TK='rp-token',HK='rp-hidden',BK='rp-bsg';
+const store=(box,k,v)=>{try{const s=window[box];if(v===undefined)return s.getItem(k);v===null?s.removeItem(k):s.setItem(k,v)}catch{}return null};
+let mem=null;const token=()=>store('sessionStorage',TK)||mem,keep=v=>{mem=v;store('sessionStorage',TK,v)};
+let me,set,lists,sb,tab,screen='load',shown,off=false,note='',code='',creds,page=0,f={},rows=[],seen={},replay=false,seq=0,meAt=0,tt,uid=0,picks={},card='',busyData=false,sure;
+const up={},pics=new Map();                   // photos on their way, photos already seen
+
+/* ---------- small helpers ---------- */
+const has=p=>me.perms.includes(p),isState=()=>me.main||me.role==='state',all=()=>me.scope==='all',field=()=>['examiner','chief'].includes(me.scope);
 const toast=m=>{const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',5000)};
-const fail=x=>toast(t(x.message));
-async function api(action,args){const key=action+JSON.stringify(args);if(replay&&key in seen)return seen[key];
-  if(!token()){login();throw new Error('Please sign in again.')}
-  // text/plain keeps this a "simple" request, which Apps Script web apps can answer across origins
-  const r=await fetch(window.SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:token(),action,args})});
-  const j=await r.json();if(!j.ok){if(j.error==='Please sign in again.'){keep(null);login(j.error)}throw new Error(j.error)}return seen[key]=j.data}
-const opt=(a,v,first)=>(first!==undefined?`<option value="">${first}</option>`:'')+a.map(([k,n])=>`<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(n)}</option>`).join('');
-const table=(h,r)=>r.length?`<div class="scroll"><table><thead><tr>${h.map(x=>`<th>${x&&t(x)}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<p class="mut">${t('Nothing here yet.')}</p>`;
+const fail=x=>{const m=t(x.message),box=$('#dlg').open&&$('#dlg .msg');if(box){box.className='fail msg';box.textContent=m;box.scrollIntoView({block:'nearest'})}else toast(m)};
+const num=x=>Number(x||0).toLocaleString('en-IN'),pct=(a,b)=>b>0?Math.min(100,Math.floor(a/b*100)):0;
+const prog=(a,b)=>`<span class="prog"><i style="width:${pct(a,b)}%"></i></span>`;
+const opt=(a,v,first)=>(first!==undefined?`<option value="">${first}</option>`:'')+a.map(([k,n])=>`<option value="${esc(k)}"${String(k)===String(v??'')?' selected':''}>${esc(n)}</option>`).join('');
+const opts=(a,v,first)=>opt(a.map(x=>[x.id,x.name]),v,first);
+// a select that gets a search box when the list is long
+const short=p=>p.list.length<=25;
+const pick=(name,list,v,first,extra='')=>{const id='p'+(++uid);picks[id]={list,first};return`<input type="search" data-find="${id}" autocomplete="off" placeholder="${T('Type to search')}" aria-label="${T('Type to search')}"${short(picks[id])?' hidden':''}><select id="${id}" name="${name}" ${extra}>${opts(list,v,first)}</select>`};
+const repick=(sel,list)=>{const p=picks[sel.id],b=$(`[data-find=${sel.id}]`),v=sel.value;p.list=list;b.value='';b.hidden=short(p);sel.innerHTML=opts(list,v,p.first)};
+const people=a=>a.map(x=>({id:x.id,name:`${x.name} (${x.id})`}));
+// headings are interface text; {x:name} is a name somebody typed
+const table=(h,r,cls='')=>r.length?`<div class="scroll"><table class="${cls}"><thead><tr>${h.map(x=>`<th scope="col"${x.sort?` aria-sort="${x.sort}"`:''}>${x.html||(x.x!==undefined?esc(x.x):x&&T(x))}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map((c,i)=>`<td data-h="${h[i].x!==undefined?esc(h[i].x):typeof h[i]==='string'&&h[i]?T(h[i]):''}"${c===''?' class="none"':''}>${cls==='list'?`<div>${c}</div>`:c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<p class="mut">${T('Nothing here yet.')}</p>`;
 const vals=el=>Object.fromEntries([...el.elements].filter(i=>i.name).map(i=>[i.name,i.type==='checkbox'?i.checked:i.value.trim()]));
-const pager=n=>`<div class="bar"><span>${t('{0} in total',n)}</span>${page?`<button data-a="prev">${t('Previous')}</button>`:''}${(page+1)*PER<n?`<button data-a="next">${t('Next')}</button>`:''}</div>`;
-const like=q=>'%'+q.replace(/[%_,()\\"]/g,' ')+'%';
+const pager=n=>`<div class="bar mid"><span>${T('{0} in total',num(n))}</span>${page?button('prev','Previous'):''}${(page+1)*PER<n?button('next','Next'):''}</div>`;
 const when=d=>d?new Date(d).toLocaleString(I18N.lang==='ml'?'ml-IN':'en-IN',{dateStyle:'medium',timeStyle:'short'}):t('not set');
-const local=d=>{if(!d)return'';const x=new Date(d);return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
-function dialog(h,save){$('#dlg').innerHTML=h;$('#dlg').showModal();const fm=$('#dlg form');if(fm)fm.onsubmit=async e=>{e.preventDefault();const b=fm.querySelector('.pri,.bad');b.disabled=true;try{const more=await save(vals(fm),fm);$('#dlg').close();toast(t('Saved'));await draw();if(typeof more==='string')dialog(more)}catch(x){fail(x)}b.disabled=false}}
-const confirmIt=(q,yes,fn)=>dialog(`<h2>${esc(q)}</h2><form><button class="pri">${t(yes)}</button>${cancel()}</form>`,fn);
-const cancel=()=>`<button type="button" data-a="close">${t('Cancel')}</button>`;
-const end=()=>`<button class="pri">${t('Save')}</button>${cancel()}`;
+const day=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');return m?`${m[3]}-${m[2]}-${m[1]}`:''};
+const local=d=>{if(!d)return'';const x=new Date(d);return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,16)},iso=v=>v?new Date(v).toISOString():null;
+const button=(a,label,i,cls='',more='')=>`<button type="button" data-a="${a}"${i===undefined?'':` data-i="${i}"`}${cls&&` class="${cls}"`} ${more}>${T(label)}</button>`;
+const close=()=>button('close','Cancel'),end=(l='Save')=>`<button class="pri">${T(l)}</button>${close()}`;
+const text=(name,label,v,more='')=>`<label>${T(label)}<input name="${name}" value="${esc(v)}" ${more}></label>`;
+const choose=(key,label,o)=>`<label>${T(label)}<select id="f-${key}" data-f="${key}">${opt(o,f[key],T('All'))}</select></label>`;
+const search=(label='Search name, BSG ID or register no.')=>`<label class="w">${T(label)}<input type="search" id="f-q" data-f="q" enterkeyhint="search" value="${esc(f.q)}"></label>${button('find','Search')}`;
+const sections=()=>Object.entries(SEC).map(([k,n])=>[k,t(n)]),secName=s=>SEC[s]?t(SEC[s]):String(s??'');
+const nameCell=k=>`<b>${esc(k.name)}</b><br><span class="mut">${[k.reg_no,k.bsg_id].filter(Boolean).map(esc).join(', ')}</span>`;
+const bsgInput=(v,more='')=>`<label>BSG ID<input name="bsg" required autocomplete="username" autocapitalize="characters" placeholder="${T('BSG and 9 digits')}" title="${T('BSG and 9 digits')}" pattern="\\s*([Bb][Ss][Gg])?\\s*[0-9]{9}\\s*" value="${esc(v)}" ${more}></label>`;
+const normal=b=>{b=b.replace(/\s/g,'').toUpperCase();return/^[0-9]/.test(b)?'BSG'+b:b};
 // built-in role names are ours to translate; names people gave to their own roles are not
-const BUILT=['Main admin','State','District','School','Chief examiner','Examiner'],rl=n=>BUILT.includes(n)?t(n):n,SEC={scout:'Scout',guide:'Guide'},RES={pass:'Pass',fail:'Fail',pending:'Pending'};
+const BUILT=['Main admin','State','State official','DOC / DTC','Teacher','Chief examiner','Examiner'],rl=n=>BUILT.includes(n)?t(n):String(n??'');
+const districts=()=>lists.districts.map(d=>[d.id,d.name]),units=d=>lists.schools.filter(s=>!d||String(s.district_id)===String(d));
+const siteUrl=()=>window.SITE_URL||(/^https?:$/.test(location.protocol)&&!/appassets/.test(location.hostname)?location.origin+location.pathname.replace(/index\.html$/,''):'');
 
-const V={
-async Candidates(){
-  const r=await api('candidates.list',{page,q:f.q,status:f.st});rows=r.rows;
-  const list=Object.entries(ST).filter(([k])=>me.scope!=='district'||k!=='draft');
-  return`<h2>${t('Candidates')}</h2>${me.scope==='school'?`<p>${t('Entry closes: {0}. Changes: {1}.',when(set.entry_until),set.changes_from?t('{0} to {1}',when(set.changes_from),when(set.changes_until)):t('not open'))}</p>`:''}
-  <div class="bar"><label>${t('Search name')}<input id="q" value="${esc(f.q)}"></label><label>${t('Status')}<select id="st">${opt(list.map(([k,n])=>[k,t(n)]),f.st,t('All'))}</select></label>${r.can_add?`<button class="pri" data-a="cand">${t('Add candidate')}</button>`:''}${rows.some(k=>k.can_approve)?`<button data-a="all">${t('Approve all on this page')}</button>`:''}</div>`+
-  table(['Name','Section','School','Status',''],rows.map((k,i)=>[`${esc(k.name)}<br><span class="mut">${[k.reg_no,k.bsg_id&&'BSG '+k.bsg_id].filter(Boolean).map(esc).join(', ')}</span>`,t(k.section==='guide'?'Guide':'Scout'),`${esc(k.school)}<br><span class="mut">${esc(k.district)}</span>`,(ST[k.status]?t(ST[k.status]):esc(k.status))+(k.return_note&&k.status==='returned'?`<br><span class="fail">${esc(k.return_note)}</span>`:'')+(k.centre?`<br><span class="mut">${esc(k.centre)}</span>`:''),
-  `<div class="b">${k.can_approve?`<button class="pri" data-a="ok" data-i="${i}">${t('Approve')}</button>`:''}${k.can_return&&k.status!=='returned'?`<button class="bad" data-a="ret" data-i="${i}">${t('Return')}</button>`:''}${k.has_photo?`<button data-a="photo" data-i="${i}">${t('Photo')}</button>`:''}${k.can_edit?`<button data-a="cand" data-i="${i}">${t('Edit')}</button>`:''}${k.can_send?`<button class="pri" data-a="send" data-i="${i}">${t('Send to district')}</button>`:''}${k.can_delete?`<button class="bad" data-a="delc" data-i="${i}">${t('Delete')}</button>`:''}</div>`]))+pager(r.total)},
-async Marks(){
-  const subs=lists.subjects;
-  if(!subs.length)return`<h2>${t('Marks')}</h2><p>${t('No subject is assigned yet.')}</p>`;const s=subs.find(x=>x.id==f.sub)||subs[0];f.sub=s.id;f.subj=s;
-  const r=await api('marks.list',{subject_id:s.id,page,q:f.q});rows=r.rows;
-  return`<h2>${t('Marks')}</h2>${me.scope!=='all'&&!set.marks_open?`<p class="fail">${t('Mark entry is closed by the state.')}</p>`:''}<div class="bar"><label>${t('Subject')}<select id="sub">${opt(subs.map(x=>[x.id,x.name]),s.id)}</select></label><label>${t('Search name')}<input id="q" value="${esc(f.q)}"></label></div><p>${t('Maximum {0}, pass {1}. Type A for absent. Press Save before you leave this page.',s.max_mark,s.pass_mark)}</p>`+
-  table(['Register no.','Name','Centre','Mark'],rows.map(k=>[esc(k.reg_no),esc(k.name),esc(k.centre),`<input style="width:90px" data-m="${esc(k.id)}" aria-label="${esc(t('Mark for {0}',k.name))}" value="${esc(k.mark)}">`]))+(rows.length?`<div class="bar"><button class="pri" data-a="savem">${t('Save marks')}</button></div>`:'')+pager(r.total)},
-async Results(){
-  const r=await api('results.list',{page,q:f.q,result:f.res});if(!r.published)return`<h2>${t('Results')}</h2><p>${t('Results are not published yet.')}</p>`;
-  return`<h2>${t('Results')}</h2><div class="bar"><label>${t('Search name')}<input id="q" value="${esc(f.q)}"></label><label>${t('Result')}<select id="res">${opt(Object.entries(RES).map(([k,n])=>[k,t(n)]),f.res,t('All'))}</select></label>${has('results.download')?`<button data-a="csv">${t('Download list (CSV)')}</button>`:''}</div>`+
-  table(['Register no.','Name','Section','School','District','Total','Result'],r.rows.map(k=>[esc(k.reg_no),esc(k.name),SEC[k.section]?t(SEC[k.section]):esc(k.section),esc(k.school),esc(k.district),k.total,`<span class="${esc(k.result)}">${I18N.lang==='ml'&&RES[k.result]?t(RES[k.result]):esc(k.result)}</span>`]))+pager(r.total)},
-async Centres(){const r=await api('centres.list');rows=r.centres;f.du=r.duties;
-  return`<h2>${t('Exam centres')}</h2><button class="pri" data-a="cen">${t('Add centre')}</button>`+table(['Centre','District','Date','Chief examiner',''],rows.map((c,i)=>[esc(c.name),esc(c.district),esc(c.exam_date),esc(c.chief)||t('Not chosen'),`<button data-a="cen" data-i="${i}">${t('Edit')}</button>`]))+
-  `<h3>${t('Examiners')}</h3><button class="pri" data-a="duty">${t('Assign examiner')}</button>`+table(['Examiner','Centre','Subject',''],r.duties.map((d,i)=>[esc(d.user),esc(d.centre),esc(d.subject),`<button class="bad" data-a="undu" data-i="${i}">${t('Remove')}</button>`]))},
-async Subjects(){rows=lists.subjects;return`<h2>${t('Subjects')}</h2><button class="pri" data-a="subj">${t('Add subject')}</button>`+table(['Subject','Maximum','Pass mark',''],rows.map((s,i)=>[esc(s.name),s.max_mark,s.pass_mark,`<button data-a="subj" data-i="${i}">${t('Edit')}</button>`]))},
-async Schools(){rows=lists.schools;return`<h2>${t('Schools')}</h2><button class="pri" data-a="school">${t('Add school')}</button>`+table(['School','District'],rows.map(x=>[esc(x.name),esc(x.district)]))},
-async Users(){const r=await api('users.list',{page});rows=r.rows;const role=id=>lists.roles.find(x=>x.id===id)?.label||id;
-  return`<h2>${t('Users')}</h2><p>${t('Add a person by BSG ID. A one time PIN is shown once; they change it at the first sign-in.')}</p><div class="bar"><button class="pri" data-a="user">${t('Add person')}</button><button data-a="school">${t('Add school')}</button></div>`+table(['Name','BSG ID','Role','Belongs to',''],rows.map((u,i)=>[esc(u.name),esc(u.bsg_id),u.main?t('Main admin'):esc(rl(role(u.role)))+(u.inactive?`<br><span class="fail">${t('Inactive')}</span>`:''),esc(u.belongs),u.main?t('Protected'):`<div class="b"><button data-a="user" data-i="${i}">${t('Edit')}</button>${u.bsg_id?`<button data-a="pin" data-i="${i}">${t('New PIN')}</button>`:''}${me.main&&u.bsg_id?`<button data-a="act" data-i="${i}">${t(u.inactive?'Make active':'Make inactive')}</button>`:''}</div>`]))+pager(r.total)},
-async Roles(){rows=lists.roles;const name=id=>lists.permissions.find(p=>p.id===id)?.label||id;
-  return`<h2>${t('Roles')}</h2><p>${t('The State role always has every permission. Only State can manage users, roles and data.')}</p><button class="pri" data-a="role">${t('Create role')}</button>`+table(['Role','Sees data of','Can',''],rows.map((r,i)=>[esc(rl(r.label)),esc(t(lists.scopes[r.scope])),r.perms.map(p=>esc(t(name(p)))).join(', ')||t('Nothing'),r.id==='state'?t('Fixed'):`<div class="b"><button data-a="role" data-i="${i}">${t('Edit')}</button>${r.builtin?'':`<button class="bad" data-a="delr" data-i="${i}">${t('Delete')}</button>`}</div>`]))},
-async Data(){return`<h2>${t('Data')}</h2><h3>${t('Sample data for testing')}</h3><p>${t('Made-up schools, people, marks and photos, all labelled "fictional". Delete them before going live. Real entries are not touched.')}</p><div class="bar"><button class="pri" data-a="sload">${t('Load sample data')}</button><button class="bad" data-a="sdel">${t('Delete sample data')}</button></div><h3>${t('Delete all data and start again')}</h3><p>${t("Removes all schools, centres, examiners' duties, subjects, candidates, marks and history. Users, roles, dates and districts stay, but school users must be given their school again. A backup copy of the sheet is made first. Photos go to Drive trash.")}</p><button class="bad" data-a="wipe">${t('Delete all data')}</button>`},
-async Dates(){return`<h2>${t('Dates and controls')}</h2><form id="dates"><label>${t('Schools can enter until')}<input type="datetime-local" name="entry_until" value="${local(set.entry_until)}"></label><label>${t('Changes allowed from')}<input type="datetime-local" name="changes_from" value="${local(set.changes_from)}"></label><label>${t('Changes allowed until')}<input type="datetime-local" name="changes_until" value="${local(set.changes_until)}"></label><label>${t('Total marks needed to pass')}<input name="total_pass_mark" inputmode="decimal" value="${set.total_pass_mark}"></label><label class="c"><input type="checkbox" name="marks_open"${set.marks_open?' checked':''}>${t('Mark entry open')}</label><label class="c"><input type="checkbox" name="results_published"${set.results_published?' checked':''}>${t('Results visible to schools and districts')}</label><button class="pri">${t('Save')}</button></form><p>${t('If a school changes an entry during the change dates, it goes back to the district to be verified again.')}</p>`}};
+/* ---------- server ---------- */
+const lost=()=>Object.assign(new Error('Could not connect. Try again.'),{offline:true});
+const timed=async(ms,run)=>{const c=new AbortController(),w=setTimeout(()=>c.abort(),ms);try{return await run(c.signal)}finally{clearTimeout(w)}};
+// the answer as it is; throws only when there is no answer. offline: no network, down: the server itself fails
+const raw=(name,args,ms=60000)=>timed(ms,async sig=>{let r;try{r=await sb.rpc(name,args).abortSignal(sig)}catch{throw lost()}
+  if(r.error){if(!r.status)throw lost();throw r.status>=500||r.status===429?Object.assign(new Error('The server is busy. Try again in a moment.'),{down:true}):new Error('Something went wrong. Try again.')}return r.data});
+const SAY={wrong:'Wrong BSG ID or PIN.',wait:'Too many wrong tries. Wait 15 minutes.',locked:'This login is locked. Ask for a new PIN.',inactive:'This login is inactive. Ask the main admin.',weak:'Choose a harder PIN that differs from the current one.',signin:'Please sign in again.',code:'This link is wrong or was already used. Ask for a new one.'};
+// A random name for this browser: strangers who try wrong PINs elsewhere cannot lock it out.
+function device(){try{let d=localStorage.getItem('rp-device');if(!d){d=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('rp-device',d)}return d}catch{return null}}
+async function rpc(n,a,ms){const d=await raw(n,a,ms);if(d?.error)throw new Error(SAY[d.error]||d.error);return d}
+const KEEP=new Set(['me','insights','candidates.list','results.list','centres.list','users.list','unlocks.list','marks.state']);
+async function api(action,args={}){const key=action+JSON.stringify(args);if(replay&&key in seen)return seen[key];
+  const tk=token();if(!tk)throw new Error(SAY.signin);
+  const j=await raw('rp_api',{p_token:tk,p_action:action,p_args:args});
+  if(!j||!j.ok){const m=j?.error||'Something went wrong. Try again.';if(tk===token()){if(m===SAY.signin){clear();login(m)}else if(m==='Change your PIN first.')forceChange()}throw new Error(m)}
+  if(KEEP.has(action)&&!busyData)seen[key]=j.data;return j.data}
+async function reload(){lists=await api('lists')}
+const relist=()=>reload().catch(()=>{});       // after a save that went through: an old list is no reason to report a failure
+// every page of a list
+async function every(action,args,step){let out=[],r;for(let p=0;;p++){r=await api(action,{...args,page:p});out.push(...r.rows);step(out.length,r.total);if(!r.rows.length||out.length>=r.total)return{...r,rows:out}}}
 
-// Shrinks any picture to a JPG of 1 MB or less before it leaves the computer.
-async function jpeg(file){const img=await createImageBitmap(file,{imageOrientation:'from-image'});const c=document.createElement('canvas');
+/* ---------- photos ---------- */
+const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>';
+const picker=(k,label,cls)=>`<label class="pick ${cls}">${CAM}<span>${T(label)}</span><input type="file" accept="image/*" data-up="${esc(k.id)}" data-n="${esc(k.name)}" aria-label="${T('{0}: choose a photo',k.name)}"></label>`;
+// Shrinks any picture to a JPG of 1 MB or less before it leaves the phone or computer.
+async function picture(file){try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch{}
+  const u=URL.createObjectURL(file);try{const i=new Image();i.src=u;await i.decode();return i}catch{throw new Error('This picture cannot be opened. Choose a JPG or PNG photo.')}finally{setTimeout(()=>URL.revokeObjectURL(u),5000)}}
+async function jpeg(file){const img=await picture(file),c=document.createElement('canvas');
   for(let side=1600,q=.9;side>=400;side*=.8,q-=.05){const k=Math.min(1,side/Math.max(img.width,img.height));c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
     const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
     const d=c.toDataURL('image/jpeg',q);if((d.length-d.indexOf(',')-1)*.75<=1048000)return d}
   throw new Error('This photo could not be made smaller than 1 MB.')}
-const opts=(a,v,first)=>opt(a.map(x=>[x.id,x.name]),v,first);
-const save=(action,extra)=>v=>api(action,{...v,...extra}).then(reload);
-async function reload(){lists=await api('lists')}
-const pinInput=(n,l,a)=>`<label>${t(l)}<input type="password" name="${n}" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="${a}"></label>`;
-const pinFields=()=>pinInput('old','Current PIN','current-password')+pinInput('pin','New PIN (4 digits)','new-password')+pinInput('again','New PIN again','new-password');
-const pinCard=r=>`<h2>${t('One time PIN')}</h2><p>${esc(r.bsg_id)}</p><p style="font-size:32px;font-weight:700;letter-spacing:6px">${esc(r.pin)}</p><p>${t('Give it to this person only. It is not shown again.')}</p><button data-a="close">${t('Done')}</button>`;
-const SAY={wrong:'Wrong BSG ID or PIN.',wait:'Too many wrong tries. Wait 15 minutes.',locked:'This login is locked. Ask the state office for a new PIN.',inactive:'This login is inactive. Ask the main admin.',weak:'Choose a harder PIN that differs from the current one.',signin:'Please sign in again.'};
-async function rpc(n,a){const{data,error}=await sb.rpc(n,a);if(error)throw new Error('Could not connect. Try again.');if(data?.error)throw new Error(SAY[data.error]||'Something went wrong.');return data}
-async function changePin(v){if(v.pin!==v.again)throw new Error('The two new PINs differ.');await rpc('rp_change_pin',{p_token:token(),p_old:v.old,p_new:v.pin})}
-async function signOut(){const t=token();keep(null);if(t)await sb.rpc('rp_logout',{p_token:t})}
-function forceChange(){screen='force';$('#nav').innerHTML='';$('#out').hidden=false;$('#cp').hidden=true;$('#main').innerHTML=`<h2>${t('Set your own PIN')}</h2><p>${t('Change the one time PIN before you continue.')}</p><form id="newpin">${pinFields()}<button class="pri">${t('Save PIN')}</button></form>`}
-const unsaved=()=>[...document.querySelectorAll('[data-m]')].filter(t=>t.value.trim().toUpperCase()!==t.defaultValue.toUpperCase());
-const leave=()=>!unsaved().length||confirm(t('Marks on this page are not saved. Leave without saving?'));
-addEventListener('beforeunload',e=>{if(unsaved().length){e.preventDefault();e.returnValue=''}});
-const A={
-async savem(){const list=unsaved(),btn=$('[data-a=savem]');if(!list.length)return toast(t('Nothing to save.'));
-  const marks=list.map(i=>{const v=i.value.trim().toUpperCase(),n=Number(v);const bad=!v||(v!=='A'&&!(n>=0&&n<=f.subj.max_mark));i.style.borderColor=bad?'var(--bad)':'';if(bad)throw new Error(t('Nothing saved. Use 0 to {0}, or A for absent, in the marked box.',f.subj.max_mark));return{candidate_id:i.dataset.m,mark:v}});
-  btn.disabled=true;list.forEach(i=>i.readOnly=true);
-  try{await api('marks.save_batch',{subject_id:f.subj.id,marks});list.forEach(i=>{i.defaultValue=i.value;i.style.borderColor='var(--ok)'});toast(t('Saved {0}',list.length))}
-  finally{btn.disabled=false;list.forEach(i=>i.readOnly=false)}},
-close(){$('#dlg').close()},prev(){page--;draw()},next(){page++;draw()},
-cand(k){let id=k?.id;const st=me.scope==='all';dialog(`<h2>${t(k?'Edit candidate':'Add candidate')}</h2><form><label>${t('Name')}<input name="name" required value="${esc(k?.name)}"></label><label>BSG ID<input name="bsg_id" value="${esc(k?.bsg_id)}" pattern="[A-Za-z0-9_\\-]*"></label><label>${t('Section')}<select name="section">${opt([['scout',t('Scout')],['guide',t('Guide')]],k?.section)}</select></label><label>${t('Gender')}<select name="gender">${opt([['M',t('Male')],['F',t('Female')]],k?.gender,t('Not chosen'))}</select></label><label>${t('Date of birth')}<input type="date" name="date_of_birth" value="${esc(k?.date_of_birth)}"></label>${st?`<label>${t('Exam centre')}<select name="centre_id">${opts(lists.centres,k?.centre_id,t('Not chosen'))}</select></label>`:''}<label>${t('Photo (needs BSG ID)')}<input type="file" name="photo" accept="image/*"></label>${end()}</form>`,async(v,fm)=>{
-  const file=fm.elements.photo.files[0];delete v.photo;if(file&&!v.bsg_id)throw new Error('Enter the BSG ID to add a photo.');
-  const data=file&&await jpeg(file);id=(await api('candidates.save',{...v,id})).id;   // id is kept so a retry does not add the child twice
-  if(data)await api('photo.upload',{id,data})})},
-async photo(k){const r=await api('photo.get',{id:k.id});dialog(`<h2>${esc(k.name)}</h2><img src="${esc(r.data)}" alt="${esc(t('Photo of {0}',k.name))}" style="max-width:100%;max-height:60vh"><p><button data-a="close">${t('Close')}</button></p>`)},
-send(k){confirmIt(t('Send {0} to the district?',k.name),'Send',()=>api('candidates.send',{id:k.id}))},
-delc(k){confirmIt(t('Delete {0}? This cannot be undone here.',k.name),'Delete',()=>api('candidates.delete',{id:k.id}))},
-ok(k){confirmIt(t('Approve {0}?',k.name),'Approve',()=>api('candidates.approve',{ids:[k.id]}))},
-ret(k){dialog(`<h2>${t('Return {0}',esc(k.name))}</h2><form><label>${t('What should the school correct?')}<input name="note" required maxlength="300"></label><button class="bad">${t('Return to school')}</button>${cancel()}</form>`,v=>api('candidates.return',{id:k.id,...v}))},
-all(){const ids=rows.filter(k=>k.can_approve).map(k=>k.id);confirmIt(t('Approve {0} candidates?',ids.length),'Approve all',()=>api('candidates.approve',{ids}))},
-cen(c){dialog(`<h2>${t('Exam centre')}</h2><form><label>${t('Name')}<input name="name" required value="${esc(c?.name)}"></label><label>${t('District')}<select name="district_id" required>${opts(lists.districts,c?.district_id)}</select></label><label>${t('Exam date')}<input type="date" name="exam_date" value="${esc(c?.exam_date)}"></label><label>${t('Chief examiner')}<select name="chief_id">${opts(lists.chiefs,c?.chief_id,t('Not chosen'))}</select></label>${end()}</form>`,save('centres.save',{id:c?.id}))},
-duty(){if(!lists.centres.length||!lists.subjects.length||!lists.examiners.length)return toast(t('Add a centre, a subject and an examiner first.'));dialog(`<h2>${t('Assign examiner')}</h2><form><label>${t('Examiner')}<select name="user_id">${opts(lists.examiners)}</select></label><label>${t('Centre')}<select name="centre_id">${opts(lists.centres)}</select></label><label>${t('Subject')}<select name="subject_id">${opts(lists.subjects)}</select></label>${end()}</form>`,save('duties.add'))},
-undu(_,i){const d=f.du[i];confirmIt(t('Remove {0} from {1}?',d.user,d.subject),'Remove',()=>api('duties.remove',{user_id:d.user_id,centre_id:d.centre_id,subject_id:d.subject_id}))},
-subj(s){dialog(`<h2>${t('Subject')}</h2><form><label>${t('Name')}<input name="name" required value="${esc(s?.name)}"></label><label>${t('Maximum mark')}<input name="max_mark" type="number" step="0.5" min="1" required value="${s?.max_mark??''}"></label><label>${t('Pass mark')}<input name="pass_mark" type="number" step="0.5" min="0" required value="${s?.pass_mark??''}"></label>${end()}</form>`,save('subjects.save',{id:s?.id}))},
-school(){dialog(`<h2>${t('Add school')}</h2><form><label>${t('District')}<select name="district_id">${opts(lists.districts)}</select></label><label>${t('School name')}<input name="name" required></label>${end()}</form>`,save('schools.save'))},
-sload(){confirmIt(t('Load sample data?'),'Load',()=>api('sample.load').then(reload))},
-sdel(){confirmIt(t('Delete all sample data and sample photos?'),'Delete sample data',()=>api('sample.delete').then(reload))},
-wipe(){dialog(`<h2>${t('Delete all data?')}</h2><p class="fail">${t('Every candidate, mark, school and centre will be removed. A backup copy of the sheet is made first.')}</p><form><label>${t('Type DELETE ALL')}<input name="confirm" required autocomplete="off"></label><button class="bad">${t('Delete all data')}</button>${cancel()}</form>`,async v=>{if(v.confirm!=='DELETE ALL')throw new Error('Type DELETE ALL to confirm');for(let resume=false;(await api('data.wipe',{...v,resume})).more;)resume=true;await reload()})},
-role(r){const P=lists.permissions;dialog(`<h2>${t(r?'Edit role':'Create role')}</h2><form><label>${t('Role name')}<input name="label" required maxlength="40" value="${esc(r?.label)}"></label><label>${t('Sees data of')}<select name="scope">${opt(Object.entries(lists.scopes).map(([k,n])=>[k,t(n)]),r?.scope||'school')}</select></label><fieldset style="width:100%"><legend>${t('Can')}</legend>${P.map(p=>`<label class="c" data-s="${p.scopes.join(' ')}"><input type="checkbox" name="${p.id}"${r?.perms.includes(p.id)?' checked':''}>${esc(t(p.label))}</label>`).join('')}</fieldset>${end()}</form>`,v=>api('roles.save',{id:r?.id,label:v.label,scope:v.scope,permissions:P.filter(p=>v[p.id]&&p.scopes.includes(v.scope)).map(p=>p.id)}).then(reload));
-  const sc=$('#dlg [name=scope]'),show=()=>document.querySelectorAll('#dlg [data-s]').forEach(e=>e.style.display=e.dataset.s.split(' ').includes(sc.value)?'':'none');sc.onchange=show;show()},
-delr(r){confirmIt(t('Delete the role {0}?',rl(r.label)),'Delete',()=>api('roles.delete',{id:r.id}).then(reload))},
-user(u){dialog(`<h2>${t(u?'Edit person':'Add person')}</h2><form><label>BSG ID<input name="bsg_id" required pattern="([Bb][Ss][Gg])?[0-9]{9}" placeholder="${t('BSG and 9 digits')}" value="${esc(u?.bsg_id)}"${u?.bsg_id?' readonly':''}></label><label>${t('Name')}<input name="name" required value="${esc(u?.name)}"></label><label>${t('Phone')}<input name="phone" value="${esc(u?.phone)}"></label><label>${t('Role')}<select name="role">${opt(lists.roles.map(r=>[r.id,rl(r.label)]),u?.role||'school')}</select></label><label>${t('District (district roles only)')}<select name="district_id">${opts(lists.districts,u?.district_id)}</select></label><label>${t('School (school roles only)')}<select name="school_id">${opts(lists.schools,u?.school_id,t('Not chosen'))}</select></label>${end()}</form>`,async v=>{const r=await api('users.save',{...v,email:u?.email||''});await reload();if(r.pin)return pinCard(r)})},
-pin(u){confirmIt(t('Give {0} a new PIN? The old one stops working.',u.name),'New PIN',async()=>pinCard(await api('users.reset_pin',{bsg_id:u.bsg_id})))},
-act(u){confirmIt(t(u.inactive?'Allow {0} to sign in again?':'Stop {0} from signing in?',u.name),u.inactive?'Make active':'Make inactive',()=>api('users.set_active',{bsg_id:u.bsg_id,active:!!u.inactive}))},
-mypin(){dialog(`<h2>${t('Change PIN')}</h2><form>${pinFields()}${end()}</form>`,changePin)},
-async csv(){const o=(await api('results.list',{q:f.q,result:f.res,all:true})).rows;
-  const c=v=>{let s=String(v??'');if(/^[=+\-@\t]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},h=['reg_no','name','section','school','district','total','result'];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[h,...o.map(k=>h.map(x=>k[x]))].map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv'}));a.download='rajya-puraskar-results.csv';a.click()}};
+const SILENT='The photo store did not answer. Try again.';
+// text/plain keeps this a "simple" request, which Apps Script web apps can answer across origins
+async function photoStore(k,data){const j=await timed(120000,async signal=>{let r;
+    try{r=await(await fetch(window.SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({ticket:k.ticket,sig:k.sig,...(data?{data}:{})}),signal})).text()}catch{throw lost()}
+    try{return JSON.parse(r)}catch{throw new Error(SILENT)}});
+  if(!j?.ok)throw new Error(j?.error||SILENT);return j}
+function remember(id,data){pics.delete(String(id));pics.set(String(id),data);if(pics.size>20)pics.delete(pics.keys().next().value)}
+const photoCell=k=>{const u=up[k.id];
+  if(u?.step)return`<span class="work" role="status">${T(u.step)}</span>`;
+  if(u?.err)return`<p class="fail" role="alert" style="margin:0 0 6px">${T(u.err)}</p><div class="b"><button type="button" class="pri" data-a="again" data-id="${esc(k.id)}">${T('Try again')}</button>${picker(k,'Other photo','')}</div>`;
+  const pic=pics.get(String(k.id));
+  if(k.has_photo)return`<button type="button" class="thumb" data-a="photo" data-id="${esc(k.id)}" aria-label="${T('Photo of {0}',k.name)}">${pic?`<img src="${esc(pic)}" alt="">`:`<span>${T('See photo')}</span>`}</button>`;
+  return`<span class="tag bad" style="margin-bottom:6px">${T('No photo')}</span>${k.can_edit?`<div>${picker(k,'Add photo','pri')}</div>`:''}`};
+const paint=id=>{const k=rows.find?.(x=>String(x.id)===String(id)),e=$$('[data-ph]').find(x=>x.dataset.ph===String(id));if(k&&e)e.innerHTML=photoCell(k)};
+async function upload(id,file,name){if(up[id]?.step)return;const u=up[id]=file?{file,name}:up[id];if(!u)return;
+  const step=s=>{u.err='';u.step=s;paint(id)};
+  try{
+    if(!u.data){step('Making the photo smaller…');u.data=await jpeg(u.file);u.file=null}
+    if(!u.got){step('Sending the photo…');u.got=await photoStore(await api('photo.ticket',{id}),u.data)}
+    step('Saving the photo…');
+    try{await api('photo.done',{id,file_id:u.got.file_id,receipt:u.got.receipt})}catch(x){if(!x.offline)u.got=null;throw x}
+    if(up[id]!==u)return;remember(id,u.data);delete up[id];const k=rows.find?.(x=>String(x.id)===String(id));if(k)k.has_photo=true;toast(t('Photo saved: {0}',u.name))
+  }catch(x){u.err=x.message;u.off=x.offline;u.step=''}
+  paint(id)}
+addEventListener('online',()=>{for(const id in up)if(up[id].err&&up[id].off)upload(id)});
+addEventListener('beforeunload',e=>{if(busyData||Object.values(up).some(u=>u.step||u.err)){e.preventDefault();e.returnValue=''}});
 
-const nav=()=>$('#nav').innerHTML=tabs().map(x=>`<button data-t="${x}"${x===tab?' aria-current="page"':''}>${t(x)}</button>`).join('');
-const header=()=>$('#who').textContent=whoIs?me.name+', '+rl(me.role_label)+' ('+me.bsg_id+')':'';
-const couldNot=()=>{screen='fail';$('#main').innerHTML=`<p>${t('Could not load. Check the internet connection and reload.')}</p>`};
-async function draw(){try{const who=await api('me');me=who.me;set=who.settings;if(!tabs().includes(tab))tab=tabs()[0];const now=tab,h=await V[now]();if(now!==tab)return;screen='app';shown=now;$('#main').innerHTML=h;nav()}catch(x){fail(x);couldNot()}}
-function login(m=''){screen='login';note=m;me=null;whoIs=false;$('#nav').innerHTML='';$('#who').textContent='';$('#out').hidden=true;$('#cp').hidden=true;$('#main').innerHTML=`<h2>${t('Sign in')}</h2><p>${t('For authorised officials only.')}</p><form id="login"><label>BSG ID<input name="bsg" required autocomplete="username" placeholder="${t('BSG and 9 digits')}" pattern="([Bb][Ss][Gg])?[0-9]{9}"></label>${pinInput('pin','PIN (4 digits)','current-password')}<button class="pri">${t('Sign in')}</button></form><p class="fail" role="alert">${esc(t(m))}</p><p><a href="privacy.html">${t('Privacy policy')}</a></p>`}
-function notConnected(){screen='off';$('#main').innerHTML=`<h2>${t('Not connected yet')}</h2><p>${t('The database is not connected. Sign-in will open here once it is set up.')}</p><p><a href="privacy.html">${t('Privacy policy')}</a></p>`}
+/* ---------- files to save ---------- */
+async function saveFile(name,mime,body){if(window.RPFile?.save)return window.RPFile.save(name,mime,body);
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([body],{type:mime}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+const csv=(name,head,list)=>{const c=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s)&&!/^-?\d+(\.\d+)?$/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+  return saveFile(name,'text/csv','\ufeff'+[head,...list].map(r=>r.map(c).join(',')).join('\r\n'))};
+const stamp=()=>local(new Date()).replace(/[:T]/g,'-');
+
+/* ---------- dialog ---------- */
+function dialog(h,save){const d=$('#dlg');d.innerHTML=h+'<p class="fail msg" role="alert"></p>';if(!d.open)d.showModal();d.scrollTop=0;const fm=$('form',d);if(!fm||!save)return;
+  fm.onsubmit=async e=>{e.preventDefault();const b=$('button:not([type])',fm);if(b.disabled)return;b.disabled=true;$('.msg',d).textContent='';
+    try{const more=await save(vals(fm),fm);if(!me)return;if(typeof more==='string')dialog(more);else{if(fm.isConnected)d.close();toast(t('Saved'))}draw()}catch(x){fail(x)}b.disabled=false}}
+const confirmIt=(q,yes,fn,cls='pri')=>dialog(`<h2>${esc(q)}</h2><form><button class="${cls}">${T(yes)}</button>${close()}</form>`,fn);
+
+/* ---------- dashboard ---------- */
+const DCOLS=[['name','District'],['registered','Registered'],['scouts','Scouts'],['guides','Guides'],['teachers','Teachers'],['docs','DOC / DTC logins'],['centres','Centres'],['no_unit','No unit'],['no_photo','No photo'],['started','Marks started'],['complete','Marks complete'],['pc','Complete %']];
+const drows=()=>f.ins.districts.map(d=>({...d,no_photo:Math.max(0,d.registered-d.photos),pc:pct(d.complete,d.registered)}));
+const sorted=(a,s)=>!s?a:[...a].sort((x,y)=>(s.k==='name'?String(x.name).localeCompare(String(y.name)):x[s.k]-y[s.k])*s.d);
+const late=n=>n?`<span class="fail">${num(n)}</span>`:'0';
+const timeTag=(i,open,at=Date.now())=>!i.start_at&&!open?`<span class="tag mut">${T('No time set')}</span>`:open??(at>=new Date(i.start_at)&&at<new Date(i.end_at))?`<span class="tag ok">${T('Open')}</span>`:at<new Date(i.start_at)?`<span class="tag mut">${T('Not started')}</span>`:`<span class="tag bad">${T('Closed')}</span>`;
+const DASH={
+asof:r=>f.insErr?`<span class="fail">${T('No connection. These numbers are from {0}.',when(r.at))}</span>`:T('As of {0}',when(r.at)),
+cards(r){const x=r.total,c=(l,v,sub='',hot)=>`<div class="card${hot?' hot':''}"><span>${T(l)}</span><b>${v}</b>${sub}</div>`,of=(a,b)=>`${prog(a,b)}<span>${T('{0} of {1}',num(a),num(b))}</span>`;
+  return c('Registered',num(x.registered))+c('Scouts',num(x.scouts))+c('Guides',num(x.guides))+c('With photo',pct(x.photos,x.registered)+'%',of(x.photos,x.registered))+c('Marks entered',pct(x.entered,x.needed)+'%',of(x.entered,x.needed))+c('Marks with the state',pct(x.released,x.needed)+'%',of(x.released,x.needed))+c('Chiefs with approval pending',num(r.chiefs_pending),'',r.chiefs_pending>0)},
+items:r=>table(['Item','Time','Now','Needed','Entered','With the state','Late'],r.items.map(i=>[`<b>${esc(i.name)}</b>`,i.start_at?T('{0} to {1}',when(i.start_at),when(i.end_at)):T('not set'),timeTag(i,i.open,new Date(r.at)),num(i.needed),`${prog(i.entered,i.needed)}${num(i.entered)}`,num(i.released),late(i.late)]),'list'),
+districts(){const s=f.sort,h=DCOLS.map(([k,l])=>({sort:s?.k===k?(s.d>0?'ascending':'descending'):'',html:`<button type="button" data-a="sort" data-k="${k}">${T(l)}${s?.k===k?(s.d>0?' ▲':' ▼'):''}</button>`}));
+  return table(h,sorted(drows(),s).map(d=>[`${esc(d.name)}${d.docs?'':`<br><span class="tag bad">${T('No DOC / DTC')}</span>`}`,...DCOLS.slice(1,-1).map(([k])=>num(d[k])),`${prog(d.complete,d.registered)}${d.pc}%`]),'wide num')},
+examiners(r){const p=e=>e.needed?e.done/e.needed:2,a=r.examiners.filter(e=>!f.xd||e.district===f.xd).sort((x,y)=>p(x)-p(y)),part=f.xall?a:a.slice(0,PER);
+  return table(['Examiner','District','Centre','Items','Marks done','Own entries','First entry','Last entry','Late'],part.map(e=>[`<b>${esc(e.name)}</b><br><span class="mut">${esc(e.bsg_id)}</span>`,esc(e.district),esc(e.centres),esc(e.subjects),`${prog(e.done,e.needed)}${pct(e.done,e.needed)}% <span class="mut">(${T('{0} of {1}',num(e.done),num(e.needed))})</span>`,num(e.entered),e.first?esc(when(e.first)):'–',e.last?esc(when(e.last)):'–',late(e.late)]),'list')+(part.length<a.length?button('xall',t('Show all {0}',a.length)):'')},
+chiefs(r){const a=[...r.chiefs].sort((x,y)=>(y.waiting>0)-(x.waiting>0)||(y.missing>0)-(x.missing>0)||y.waiting-x.waiting||y.missing-x.missing);
+  return table(['Centre','Chief examiner','Entered','Waiting for approval','Missing','Status',''],a.map(c=>[`<b>${esc(c.centre)}</b><br><span class="mut">${esc(c.district)}</span>`,c.chief?esc(c.chief):`<span class="tag bad">${T('No chief examiner')}</span>`,T('{0} of {1}',num(c.entered),num(c.needed)),c.waiting?`<span class="fail">${num(c.waiting)}</span>`:'0',num(c.missing),
+    c.waiting?`<span class="tag bad">${T('Approval pending')}</span>`:c.missing?`<span class="tag mut">${T('Marks missing')}</span>`:c.entered?`<span class="tag ok">${T('Nothing pending')}</span>`:'–',`<button type="button" data-a="pend" data-id="${esc(c.centre_id)}">${T('Who has no mark?')}</button>`]),'list')}};
+// puts new numbers in place without moving the page, the sideways scroll or the focus
+function paintDash(){for(const k in DASH){const e=$('#d-'+k);if(!e)continue;const x=$('.scroll',e)?.scrollLeft,a=e.contains(document.activeElement)&&document.activeElement.dataset,q=a&&`[data-a="${a.a}"]`+(a.k?`[data-k="${a.k}"]`:'')+(a.id?`[data-id="${CSS.escape(a.id)}"]`:'');e.innerHTML=DASH[k](f.ins);if(x)$('.scroll',e).scrollLeft=x;if(q)$(q,e)?.focus({preventScroll:true})}}
+let asking=false;
+async function refresh(quiet){if(asking||!me||shown!=='Dashboard'||tab!=='Dashboard')return;asking=true;const g=f;g.insAt=Date.now();
+  try{const r=await api('insights');if(g===f){f.ins=r;f.insErr=false}}catch(x){if(g===f)f.insErr=true;if(!quiet)fail(x)}finally{asking=false}
+  if(me&&g===f&&shown==='Dashboard')paintDash()}
+setInterval(()=>{if(document.visibilityState==='visible'&&shown==='Dashboard'&&f.insAt&&Date.now()-f.insAt>=60000)refresh(true)},2000);
+
+// what a teacher or district may do now, in one sentence
+function openText(){const n=new Date(),d=k=>set[k]&&new Date(set[k]);
+  if(d('entry_until')>=n)return t('Children can be added and changed until {0}.',when(set.entry_until));
+  if(d('changes_from')<=n&&d('changes_until')>=n)return t('Names and photos can be changed until {0}.',when(set.changes_until));
+  if(d('changes_from')>n)return t('Names and photos can be changed from {0} to {1}.',when(set.changes_from),when(set.changes_until));
+  return t('The time for adding and changing is over. Ask the state office.')}
+
+/* ---------- pages: each gives {h: html, rows, after} ---------- */
+const V={
+async Dashboard(){const r=await api('insights'),sec=(k,l,more='')=>`<h3 id="j-${k}">${T(l)}</h3>${more}<div id="d-${k}"></div>`,names=[...new Set(r.examiners.map(e=>e.district))].sort();
+  const parts=[['items','Items'],['chiefs','Chief examiners'],['districts','Districts'],['examiners','Examiners']];
+  return{h:`<div class="bar mid"><h2>${T('Dashboard')}</h2><span id="d-asof" class="mut"></span>${button('refresh','Refresh',undefined,'pri')}</div><div class="cards" id="d-cards"></div><div class="b">${parts.map(([k,l])=>button('jump',l,undefined,'',`data-to="j-${k}"`)).join('')}</div>`+
+    sec('items','Items')+sec('chiefs','Chief examiners')+sec('districts','Districts',`<div class="bar mid"><span class="mut">${T('Tap a heading to sort.')}</span>${button('dcsv','Download list (CSV)')}</div>`)+
+    sec('examiners','Examiners',`<div class="bar"><label>${T('District')}<select id="f-xd" data-p="xd">${opt(names.map(n=>[n,n]),f.xd,T('All'))}</select></label></div>`),
+    after(){f.ins=r;f.insAt=Date.now();f.insErr=false;paintDash()}}},
+async Candidates(){
+  const sch=me.scope==='school',r=await api('candidates.list',{page,q:f.q||'',status:f.st||'',section:f.sec||'',district_id:f.dist||'',unit:f.unit||''});
+  const own=sch?(me.school_id?[[me.school_id,me.unit]]:[]):(me.scope==='district'||f.dist?units(f.dist):[]).map(u=>[u.id,u.name]);
+  const stat=Object.entries(ST).filter(([k])=>me.scope!=='district'||k!=='draft').map(([k,n])=>[k,t(n)]);
+  return{rows:r.rows,h:`<h2>${T('Children')}</h2>${sch?`<p class="note">${me.school_id?`${T('Your unit')}: <b>${esc(me.unit)}</b>.`:T('You have no unit yet. Ask your DOC / DTC to give you one.')} ${T('Children of your district who have no unit are also shown. If one is yours, press Edit and tick your unit.')}</p>`:''}${all()?'':`<p>${esc(openText())}</p>`}
+  <div class="bar">${search()}${choose('st','Status',stat)}${sch&&me.section?'':choose('sec','Section',sections())}${all()?choose('dist','District',districts()):''}${choose('unit','Unit',[['none',t('No unit')],...own])}</div>
+  <div class="bar mid">${r.can_add?button('cand','Add child',undefined,'pri'):''}${r.rows.some(k=>k.can_approve)?button('allok','Approve all on this page'):''}<span>${T('Total {0}: Scouts {1}, Guides {2}',num(r.total),num(r.scouts),num(r.guides))}</span></div>`+
+  table(['Name',{html:T('Photo')},'Section','Unit','Status',''],r.rows.map((k,i)=>[nameCell(k),`<div data-ph="${esc(k.id)}">${photoCell(k)}</div>`,esc(secName(k.section)),(k.school?esc(k.school):`<span class="tag bad">${T('No unit')}</span>`)+(sch?'':`<br><span class="mut">${esc(k.district)}</span>`),
+    (ST[k.status]?T(ST[k.status]):esc(k.status))+(k.return_note&&k.status==='returned'?`<br><span class="fail">${esc(k.return_note)}</span>`:'')+(k.centre?`<br><span class="mut">${T('Centre')}: ${esc(k.centre)}</span>`:''),
+    k.can_approve||k.can_return||k.can_edit||k.can_send||k.can_delete?`<div class="b">${k.can_approve?button('ok','Approve',i,'pri'):''}${k.can_send?button('send','Send to district',i,'pri'):''}${k.can_edit?button('cand','Edit',i):''}${k.can_return&&k.status!=='returned'?button('ret','Return',i,'bad'):''}${k.can_delete?button('delc','Delete',i,'bad'):''}</div>`:'']),'list')+pager(r.total)}},
+async Marks(){
+  if(field())return{h:'<div id="mod"></div>',after(){if(window.RPMarks?.open)RPMarks.open({el:$('#mod'),me,api,rpc:raw,t,esc,toast,lang:I18N.lang});else $('#mod').innerHTML=`<p class="fail">${T('The marks page did not open. Check the internet connection and load the page again.')}</p>`}};
+  const top=`<h2>${T('Correct a mark')}</h2>`;
+  if(f.kid){const k=f.kid,r=await api('marks.state',{id:k.id});
+    return{rows:r.rows,h:top+`<p>${nameCell(k)}<br><span class="mut">${[k.school,k.district].filter(Boolean).map(esc).join(', ')}</span></p>${button('kid','Other child')}`+table(['Item','Maximum','Mark',''],r.rows.map((m,i)=>{const free=m.released||m.entered===false;return[`<b>${esc(m.subject)}</b>`,esc(m.max_mark),m.released?`<b>${m.mark==='A'?T('Absent'):esc(m.mark)}</b>`:`<span class="mut">${T(free?'No mark yet':'Still with the chief examiner')}</span>`,free?button('fix',m.released?'Correct':'Enter mark',i):'']}),'list')}}
+  const r=f.q?await api('candidates.list',{page,q:f.q,status:'',section:'',district_id:'',unit:''}):null;
+  return{rows:r?.rows,h:top+`<p>${T('Only marks that are already with the state can be corrected here. Every correction is kept in the history with your reason.')}</p><div class="bar">${search()}</div>`+(r?table(['Name','Unit','District',''],r.rows.map((k,i)=>[nameCell(k),esc(k.school),esc(k.district),button('kid','See marks',i,'pri')]),'list')+pager(r.total):'')}},
+async Results(){
+  const st=all(),r=await api('results.list',{page,q:f.q||'',result:f.res||'',district_id:f.dist||'',section:f.sec||''}),later=!r.published&&set.publish_at?' '+T('Results open on {0}.',when(set.publish_at)):'';
+  if(!r.published&&!st)return{h:`<h2>${T('Results')}</h2><p>${T('Results are not published yet.')}${later}</p>`};
+  const res=k=>`<span class="${RES[k.result]?k.result:''}">${RES[k.result]?T(RES[k.result]):esc(k.result)}</span>`,place=k=>(k.school?esc(k.school):T('No unit'))+(me.scope==='school'?'':`<br><span class="mut">${esc(k.district)}</span>`);
+  return{h:`<h2>${T(st?'Consolidated result':'Results')}</h2>${st?`<p>${T(r.published?'Published. Teachers and districts can see pass or fail.':'Not published yet. Only the state can see this.')}${later}</p>`:''}<div class="bar">${search()}${st?choose('dist','District',districts()):''}${me.scope==='school'&&me.section?'':choose('sec','Section',sections())}${choose('res','Result',Object.entries(RES).map(([k,n])=>[k,t(n)]))}${has('results.download')?button('csv','Download list (CSV)'):''}</div>`+
+    (st?table(['Name','Section','Unit',...r.subjects.map(x=>({x})),'Total','Result'],r.rows.map(k=>[nameCell(k),esc(secName(k.section)),place(k),...r.subjects.map((_,i)=>esc(k.marks[i]||'–')),`<b>${esc(k.total??'–')}</b>`,res(k)]),'wide'):table(['Name','Section','Unit','Result'],r.rows.map(k=>[nameCell(k),esc(secName(k.section)),place(k),res(k)]),'list'))+pager(r.total)}},
+async Items(){const u=me.main?await api('unlocks.list'):null,a=lists.subjects;
+  return{rows:{items:a,un:u?.rows},h:`<h2>${T('Exam items')}</h2><p>${T('Marks can be entered only between the start and the end. The time is the same for all districts.')}</p>${button('item','Add item',undefined,'pri')}`+
+    table(['Item','Maximum','Pass mark','Starts','Ends','Now',''],a.map((s,i)=>[`<b>${esc(s.name)}</b>`,esc(s.max_mark),esc(s.pass_mark),esc(when(s.start_at)),esc(when(s.end_at)),timeTag(s),`<div class="b">${button('item','Edit',i)}${button('deli','Delete',i,'bad')}</div>`]),'list')+
+    (u?`<h3>${T('Unlock after the time')}</h3><p>${T('If a centre could not finish in time, open an item again for that centre until a time you choose.')}</p>${button('unlock','Unlock an item',undefined,'pri')}`+table(['Item','Centre','Open until','By',''],u.rows.map((x,i)=>[`<b>${esc(x.subject)}</b>`,x.centre?esc(x.centre):T('All centres'),esc(when(x.until)),esc(x.by),button('relock','Lock again',i,'bad')]),'list'):'')}},
+async Centres(){const r=await api('centres.list'),c=r.centres.filter(x=>!f.dist||String(x.district_id)===String(f.dist)),ids=new Set(c.map(x=>String(x.id))),g=new Map();
+  for(const d of r.duties){if(!ids.has(String(d.centre_id)))continue;const k=d.user_id+'|'+d.centre_id;if(!g.has(k))g.set(k,{...d,items:[]});g.get(k).items.push(d.subject)}const du=[...g.values()];
+  return{rows:{c,du,all:r.duties},h:`<h2>${T('Exam centres')}</h2><div class="bar">${choose('dist','District',districts())}${button('cen','Add centre',undefined,'pri')}</div>`+
+    table(['Centre','Date','Chief examiner','Children',''],c.map((x,i)=>[`<b>${esc(x.name)}</b><br><span class="mut">${esc(x.district)}</span>`,x.exam_date?esc(day(x.exam_date)):T('not set'),x.chief?esc(x.chief):`<span class="tag bad">${T('No chief examiner')}</span>`,num(x.candidates),`<div class="b">${button('cen','Edit',i)}${button('fill','Put children here',i)}${button('duty','Give examiner',i)}</div>`]),'list')+
+    `<h3>${T('Examiners and their items')}</h3>${button('duty','Give examiner',undefined,'pri')}`+table(['Examiner','Centre','Items',''],du.map((d,i)=>[`<b>${esc(d.user)}</b><br><span class="mut">${esc(d.user_id)}</span>`,esc(d.centre),d.items.map(esc).join(', '),button('undu','Change',i)]),'list')}},
+async Units(){const q=(f.q||'').toLowerCase(),a=units(f.dist).filter(x=>!q||x.name.toLowerCase().includes(q)),st=all();
+  return{rows:a,h:`<h2>${T('Units')}</h2><div class="bar">${search('Search name')}${st?choose('dist','District',districts()):''}${button('unit','Add unit',undefined,'pri')}</div>`+table(st?['Unit','District','']:['Unit',''],a.slice(page*PER,page*PER+PER).map((x,i)=>[`<b>${esc(x.name)}</b>`,...(st?[esc(x.district)]:[]),button('unit','Edit',page*PER+i)]),'list')+pager(a.length)}},
+async Users(){const st=isState(),r=await api('users.list',{page,q:f.q||'',role:f.role||''}),kind=u=>u.role==='school'?t(KIND[u.section||'both']):rl(u.role_label);
+  return{rows:r.rows,h:`<h2>${T(st?'Users':'Teachers')}</h2><p>${T('Add a person by BSG ID. You get a one time PIN to send to that person. At the first sign-in they choose their own PIN.')}</p><div class="bar">${button('user',st?'Add person':'Add teacher',undefined,'pri')}</div><div class="bar">${search('Search name, BSG ID or phone')}${st?choose('role','Role',lists.roles.map(x=>[x.id,rl(x.label)])):''}</div>`+
+    table(['Name',st?'Role':'Work',st?'Place':'Unit','Last sign-in',''],r.rows.map((u,i)=>[`<b>${esc(u.name)}</b><br><span class="mut">${[u.bsg_id,u.phone].filter(Boolean).map(esc).join(', ')}</span>`,(u.main?T('Main admin'):esc(kind(u)))+(u.inactive?`<br><span class="tag bad">${T('Inactive')}</span>`:''),(u.role==='school'&&!u.school_id?`<span class="tag bad">${T('No unit')}</span> `:'')+esc(u.belongs),u.last_login?esc(when(u.last_login)):`<span class="mut">${T('Not yet')}</span>`,
+    u.main||u.bsg_id===me.bsg_id?'':`<div class="b">${button('user','Edit',i)}${button('pin','New PIN',i)}${me.main?button('act',u.inactive?'Make active':'Make inactive',i):''}${st?button('delu','Delete',i,'bad'):''}</div>`]),'list')+pager(r.total)}},
+async Roles(){const name=id=>lists.permissions.find(p=>p.id===id)?.label||id,a=lists.roles,can=me.main;
+  return{rows:a,h:`<h2>${T('Roles')}</h2><p>${T('The State role always has every permission. Only the main admin can change roles.')}</p>${can?button('role','Create role',undefined,'pri'):''}`+table(['Role','Sees data of','Can',''],a.map((r,i)=>[`<b>${esc(rl(r.label))}</b>`,T(lists.scopes[r.scope]||r.scope),r.id==='state'?T('Everything'):r.perms.map(p=>T(name(p))).join(', ')||T('Nothing'),!can||r.id==='state'?'':`<div class="b">${button('role','Edit',i)}${r.builtin?'':button('delr','Delete',i,'bad')}</div>`]),'list')}},
+async Dates(){const at=(n,l)=>text(n,l,local(set[n]),'type="datetime-local"');
+  return{h:`<h2>${T('Dates')}</h2><form id="dates">${at('entry_until','Teachers and districts can add children until')}${at('changes_from','Names and photos can be changed from')}${at('changes_until','Names and photos can be changed until')}${at('publish_at','Results open to teachers and districts on')}${text('total_pass_mark','Total marks needed to pass',set.total_pass_mark,'inputmode="decimal" pattern="[0-9]{1,4}([.][0-9]{1,2})?"')}<button class="pri">${T('Save')}</button></form><p class="mut">${T('The times of the exam items are on the Items page.')}</p>`}},
+async Data(){return{h:`<h2>${T('Data')}</h2><h3>${T('Bring in children from a list')}</h3><div id="mod"></div>${me.main?`<h3>${T('Full backup')}</h3><p>${T('Saves everything except photos in one file on this device. Keep it safe: it has the details of all children.')}</p><div class="bar mid">${button('backup','Download full backup')}<span id="bk" role="status"></span></div><h3>${T('Delete all data')}</h3><p>${T('Removes all children, marks, units, centres, items and history. Users, roles, dates and districts stay.')}</p>${button('wipe','Delete all data',undefined,'bad')}`:''}`,
+  after(){if(window.RPImport?.open)RPImport.open({el:$('#mod'),districts:lists.districts,api,t,esc,toast,done:relist});else $('#mod').innerHTML=`<p class="fail">${T('This part did not open. Check the internet connection and load the page again.')}</p>`}}}};
+
+/* ---------- actions ---------- */
+const pinInput=(n,l,a)=>`<label>${T(l)}<input type="password" name="${n}" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="${a}" title="${T('4 digits')}"></label>`;
+const pinFields=old=>(old?pinInput('old',old,'current-password'):'')+pinInput('pin','New PIN (4 digits)','new-password')+pinInput('again','New PIN again','new-password');
+const same=v=>{if(v.pin!==v.again)throw new Error('The two new PINs differ.')};
+async function changePin(v){same(v);await rpc('rp_change_pin',{p_token:token(),p_old:v.old,p_new:v.pin})}
+// marks.js prepares work without internet with this PIN (and forgets it for people who are not examiners); a slow phone store never holds up the page
+const soon=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]).catch(x=>console.warn(x));
+const vault=pin=>soon((async()=>window.RPMarks?.afterLogin?.({bsg:me.bsg_id,pin,token:token(),me}))(),8000);
+function pinCard(r,name){const site=siteUrl();card=[t('KSBSG Rajya Puraskar 2K26'),name,site,'BSG ID: '+r.bsg_id,'PIN: '+r.pin,t('This PIN is for the first sign-in. Then choose your own 4 digit PIN.')].filter(Boolean).join('\n');
+  return`<h2>${T('One time PIN')}</h2><p>${esc(name)}<br>BSG ID: <b>${esc(r.bsg_id)}</b></p><p class="big">${esc(r.pin)}</p><p>${T('Send it to this person only. It is not shown again.')}</p><div class="bar">${button('copy','Copy message',undefined,'pri')}${navigator.share?button('share','Share'):''}${button('close','Done')}</div>`}
+const A={
+close(){$('#dlg').close()},find(){const q=$('#f-q').value.trim();if(q!==(f.q||''))setFilter('q',q)},prev(){page--;draw({top:1})},next(){page++;draw({top:1})},
+refresh(){return refresh()},xall(){f.xall=true;paintDash()},jump(_,i,b){document.getElementById(b.dataset.to).scrollIntoView({behavior:'smooth'})},
+sort(_,i,b){const k=b.dataset.k;f.sort={k,d:f.sort?.k===k?-f.sort.d:k==='name'?1:-1};paintDash()},
+dcsv(){return csv(`districts-${stamp()}.csv`,[...DCOLS.map(c=>c[1]),'Approved by state','No centre'].map(x=>t(x)),sorted(drows(),f.sort).map(d=>[...DCOLS.map(c=>d[c[0]]),d.approved,d.no_centre]))},
+pend(_,i,b){const c=f.ins.chiefs.find(x=>String(x.centre_id)===b.dataset.id);if(!f.ins.items.length)return toast(t('Add an exam item first.'));
+  dialog(`<h2>${esc(c.centre)}</h2><p>${T('Children without a mark')}</p><label>${T('Item')}<select id="pi">${opts(f.ins.items)}</select></label><div id="pl"></div><div class="bar">${button('close','Close')}</div>`);
+  const s=$('#pi'),go=async()=>{const v=s.value,put=h=>{if(s.isConnected&&s.value===v)$('#pl').innerHTML=h};put(`<p class="work">${T('Loading…')}</p>`);
+    try{const r=await api('pending.list',{centre_id:c.centre_id,subject_id:v});put(`<p><b>${T('{0} in total',num(r.total))}</b></p>`+(r.total?table(['Name','Section'],r.rows.map(k=>[nameCell(k),esc(secName(k.section))])):''))}catch(x){put('');fail(x)}};s.onchange=go;go()},
+
+cand(k){let id=k?.id;const st=all(),sch=me.scope==='school',d0=k?.district_id??f.dist??'';
+  dialog(`<h2>${T(k?'Edit child':'Add child')}</h2><form>${text('name','Name',k?.name,'required maxlength="100"')}<label>BSG ID<input name="bsg_id" required maxlength="30" value="${esc(k?.bsg_id)}"${k?.bsg_id?' readonly':''} autocapitalize="characters" pattern="[A-Za-z0-9_\\- ]+">${k?.bsg_id?'':`<span class="mut">${T('Check it well. It cannot be changed later.')}</span>`}</label>
+  ${sch&&me.section?`<input type="hidden" name="section" value="${esc(me.section)}">`:`<label>${T('Section')}<select name="section" required>${opt(sections(),k?.section,T('Choose'))}</select></label>`}<label>${T('Gender')}<select name="gender">${opt([['M',t('Male')],['F',t('Female')]],k?.gender,T('Not chosen'))}</select></label>${text('date_of_birth','Date of birth',k?.date_of_birth,'type="date"')}
+  ${st?`<label>${T('District')}<select name="dist" required data-units>${opts(lists.districts,d0,T('Choose'))}</select></label>`:''}${sch?'':`<label>${T('Unit')}${pick('school_id',units(st?d0||'-':''),k?.school_id,T('No unit'))}</label>`}${st?`<label>${T('Exam centre')}${pick('centre_id',lists.centres,k?.centre_id,T('Not chosen'))}</label>`:''}
+  ${sch&&k&&!k.school_id&&me.school_id?`<label class="c"><input type="checkbox" name="my_unit"><span>${T('This child is in my unit')} (${esc(me.unit)})</span></label>`:''}
+  ${k?'':`<label>${T('Photo')}<input type="file" name="photo" accept="image/*"></label>`}${end()}</form>`,async(v,fm)=>{
+    const file=fm.elements.photo?.files[0];delete v.photo;if(st){if(!v.school_id&&(!k||v.dist!==String(k.district_id)))throw new Error('Choose a unit');delete v.dist}
+    id=(await api('candidates.save',{...v,id})).id;   // id is kept so a retry does not add the child twice
+    if(file)upload(id,file,v.name)})},
+async photo(_,i,b){const id=b.dataset.id,k=rows.find(x=>String(x.id)===id);dialog(`<h2>${esc(k.name)}</h2><div id="ph"><p class="work">${T('Loading…')}</p></div><div class="bar">${k.can_edit?picker(k,'Change photo',''):''}${button('close','Close')}</div>`);
+  const e=$('#ph');let d=pics.get(id);
+  if(!d){try{d=(await photoStore(await api('photo.view',{id:k.id}))).data;if(!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d))throw new Error(SILENT)}catch(x){e.innerHTML='';if(e.isConnected)fail(x);return}if(!me)return;remember(id,d);paint(id)}
+  e.innerHTML=`<img src="${esc(d)}" alt="${T('Photo of {0}',k.name)}" style="max-width:100%;max-height:60vh">`},
+again(_,i,b){upload(b.dataset.id)},
+send(k){confirmIt(t('Send {0} to the district?',k.name),'Send',()=>api('candidates.send',{id:k.id}))},
+delc(k){confirmIt(t('Delete {0}? This cannot be undone.',k.name),'Delete',()=>api('candidates.delete',{id:k.id}),'bad')},
+ok(k){confirmIt(t('Approve {0}?',k.name),'Approve',()=>api('candidates.approve',{ids:[k.id]}))},
+ret(k){dialog(`<h2>${T('Return {0}',k.name)}</h2><form>${text('note','What should be corrected?','','required maxlength="300"')}<button class="bad">${T('Return')}</button>${close()}</form>`,v=>api('candidates.return',{id:k.id,...v}))},
+allok(){const ids=rows.filter(k=>k.can_approve).map(k=>k.id);confirmIt(t('Approve {0} children?',ids.length),'Approve all',()=>api('candidates.approve',{ids}))},
+
+kid(k){f.kid=k||null;return draw({top:1})},
+fix(m){const k=f.kid;dialog(`<h2>${esc(k.name)}</h2><p>${esc(m.subject)}. ${T('Mark now')}: <b>${!m.released?T('No mark yet'):m.mark==='A'?T('Absent'):esc(m.mark)}</b></p><form>${text('mark','New mark','','required autocomplete="off" autocapitalize="characters"')}<p class="mut" style="margin:0">${T('0 to {0}, or A for absent',m.max_mark)}</p>${text('reason','Reason','','required maxlength="300"')}${end()}</form>`,v=>{const x=v.mark.toUpperCase();if(x!=='A'&&!(/^\d{1,4}(\.\d{1,2})?$/.test(x)&&Number(x)<=Number(m.max_mark)))throw new Error(`Use 0 to ${m.max_mark}, or A for absent`);return api('marks.fix',{id:k.id,subject_id:m.subject_id,mark:x,reason:v.reason})})},
+async csv(_,i,b){const say=b.textContent,st=all(),a={q:f.q||'',result:f.res||'',section:f.sec||'',district_id:f.dist||''},step=(n,m)=>b.textContent=`${num(n)} / ${num(m)}`;b.disabled=true;busyData=true;
+  try{let r=await api('results.list',{page:0,...a}),out=[];const total=r.total;
+    if(total<=2000||!st||f.dist)out=(r=await api('results.list',{page:0,...a,all:true})).rows;
+    else for(const d of lists.districts){out.push(...(await api('results.list',{page:0,...a,district_id:d.id,all:true})).rows);step(out.length,total)}   // district by district keeps each answer small
+    if(out.length!==total)out=(r=await every('results.list',a,step)).rows;
+    await csv(`rajya-puraskar-results-${stamp()}.csv`,[...['Register no.','BSG ID','Name','Section','Unit','District'].map(x=>t(x)),...(st?[...r.subjects,t('Total')]:[]),t('Result')],out.map(k=>[k.reg_no,k.bsg_id,k.name,secName(k.section),k.school,k.district,...(st?[...r.subjects.map((_,j)=>k.marks[j]),k.total]:[]),RES[k.result]?t(RES[k.result]):k.result]));toast(t('{0} children in the file',num(out.length)))
+  }finally{b.disabled=false;busyData=false;b.textContent=say}},
+
+item(_,i){const s=rows.items[i];dialog(`<h2>${T(s?'Edit item':'Add item')}</h2><form>${text('name','Name',s?.name,'required maxlength="60"')}${text('max_mark','Maximum mark',s?.max_mark??10,'type="number" step="0.5" min="0.5" max="9999" required')}${text('pass_mark','Pass mark',s?.pass_mark??'','type="number" step="0.5" min="0" required')}${text('start_at','Starts',local(s?.start_at),'type="datetime-local"')}${text('end_at','Ends',local(s?.end_at),'type="datetime-local"')}${end()}</form>`,v=>{
+  if(Number(v.pass_mark)>Number(v.max_mark))throw new Error('Check the maximum and pass marks');if(!v.start_at!==!v.end_at)throw new Error('Enter both the start and the end');if(v.start_at&&v.end_at<=v.start_at)throw new Error('The end must be after the start');
+  return api('subjects.save',{...v,id:s?.id,start_at:iso(v.start_at),end_at:iso(v.end_at)}).then(relist)})},
+deli(_,i){const s=rows.items[i];confirmIt(t('Delete the item {0}?',s.name),'Delete',()=>api('subjects.delete',{id:s.id}).then(relist),'bad')},
+unlock(){if(!lists.subjects.length)return toast(t('Add an exam item first.'));dialog(`<h2>${T('Unlock an item')}</h2><form><label>${T('Item')}<select name="subject_id" required>${opts(lists.subjects,'',T('Choose'))}</select></label><label>${T('Centre')}${pick('centre_id',lists.centres,'',T('All centres'))}</label>${text('until','Open until',local(new Date(Date.now()+HOUR)),'type="datetime-local" required')}${end('Unlock')}</form>`,v=>api('unlocks.add',{...v,until:iso(v.until)}))},
+relock(_,i){const u=rows.un[i];confirmIt(t('Lock {0} again?',u.subject),'Lock again',()=>api('unlocks.delete',{id:u.id}),'bad')},
+
+cen(_,i){const c=rows.c[i];dialog(`<h2>${T(c?'Edit centre':'Add centre')}</h2><form>${text('name','Name',c?.name,'required maxlength="100"')}<label>${T('District')}<select name="district_id" required>${opts(lists.districts,c?.district_id||f.dist,T('Choose'))}</select></label>${text('exam_date','Exam date',c?.exam_date,'type="date"')}<label>${T('Chief examiner')}${pick('chief_id',people(lists.chiefs),c?.chief_id,T('Not chosen'))}</label>${end()}</form>`,v=>api('centres.save',{...v,id:c?.id}).then(relist))},
+fill(_,i){const c=rows.c[i];dialog(`<h2>${esc(c.name)}</h2><p>${T('Puts approved children who have no centre yet into this centre.')}</p><form><label>${T('Unit')}${pick('school_id',units(c.district_id),'',T('Whole district: {0}',c.district))}</label><label>${T('Section')}<select name="section">${opt(sections(),'',T('Scouts and Guides'))}</select></label>${end('Put children here')}</form>`,async v=>{const r=await api('centres.fill',{id:c.id,...v});return`<h2>${esc(c.name)}</h2><p>${T('{0} children were put in this centre.',num(r.count))}</p>${button('close','Done',undefined,'pri')}`})},
+duty(_,i){if(!rows.c.length||!lists.subjects.length||!lists.examiners.length)return toast(t('First add a centre, an exam item and an examiner.'));dutyForm('',rows.c[i]?.id)},
+undu(_,i){const d=rows.du[i];dutyForm(d.user_id,d.centre_id)},
+
+unit(u){const st=all();dialog(`<h2>${T(u?'Edit unit':'Add unit')}</h2><form>${st&&!u?`<label>${T('District')}<select name="district_id" required>${opts(lists.districts,f.dist,T('Choose'))}</select></label>`:''}${text('name','Unit name',u?.name,'required maxlength="100"')}${end()}</form>`,v=>api('schools.save',{district_id:u?.district_id??me.district_id,...v,id:u?.id}).then(relist))},
+user(u){const st=isState(),d0=u?.district_id??'',ro=lists.roles.filter(r=>r.id!=='state'||me.main),scope=r=>st?ro.find(x=>x.id===r)?.scope:'school';let made;
+  dialog(`<h2>${T(u?(st?'Edit person':'Edit teacher'):st?'Add person':'Add teacher')}</h2><form>${bsgInput(u?.bsg_id,u?'readonly':'')}${text('name','Name',u?.name,'required maxlength="100"')}${text('phone','Phone',u?.phone,'type="tel" maxlength="20"')}
+  ${st?`<label>${T('Role')}<select name="role" required>${opt(ro.map(r=>[r.id,rl(r.label)]),u?.role,T('Choose'))}</select></label><label data-for="district school">${T('District')}<select name="district_id" required data-units>${opts(lists.districts,d0,T('Choose'))}</select></label>`:''}
+  <label data-for="school">${T('Work')}<select name="section" required>${opt(Object.entries(KIND).map(([k,n])=>[k,t(n)]),u?.role==='school'?u.section||'both':'',T('Choose'))}</select></label><label data-for="school">${T('Unit')}${pick('school_id',units(st?d0||'-':''),u?.school_id,T('No unit'))}</label>${has('schools.manage')?`<label data-for="school">${T('New unit (only if it is not in the list)')}<input name="unit" maxlength="100"></label>`:''}${end()}</form>`,async v=>{
+    const s=scope(v.role),a={bsg_id:normal(v.bsg),name:v.name,phone:v.phone,role:v.role||'school',district_id:v.district_id??me.district_id,school_id:'',section:''};
+    if(s==='school'){a.section=v.section==='both'?'':v.section;a.school_id=v.school_id;const n=v.unit;
+      if(n){const old=units(a.district_id).find(x=>x.name.toLowerCase()===n.toLowerCase());if(!old&&made?.n!==n+a.district_id)made={n:n+a.district_id,id:(await api('schools.save',{name:n,district_id:a.district_id})).id};a.school_id=(old||made).id}}
+    const r=await api('users.save',a);await relist();if(r.pin)return pinCard(r,a.name)});
+  const role=$('#dlg [name=role]'),show=()=>{const s=scope(role?.value);$$('#dlg [data-for]').forEach(e=>{const on=e.dataset.for.split(' ').includes(s);e.hidden=!on;$$('select,input',e).forEach(x=>x.disabled=!on)})};if(role)role.onchange=show;show()},
+pin(u){confirmIt(t('Give {0} a new PIN? The old one stops working.',u.name),'New PIN',async()=>pinCard(await api('users.reset_pin',{bsg_id:u.bsg_id}),u.name))},
+act(u){confirmIt(t(u.inactive?'Allow {0} to sign in again?':'Stop {0} from signing in?',u.name),u.inactive?'Make active':'Make inactive',()=>api('users.set_active',{bsg_id:u.bsg_id,active:!!u.inactive}))},
+delu(u){confirmIt(t('Delete the login of {0}?',u.name),'Delete',()=>api('users.delete',{bsg_id:u.bsg_id}).then(relist),'bad')},
+async copy(){try{await navigator.clipboard.writeText(card)}catch{const a=document.createElement('textarea');a.value=card;$('#dlg').append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw new Error('Copying did not work. Write the PIN down.')}const m=$('#dlg .msg');m.className='ok msg';m.textContent=t('Copied. Paste it in WhatsApp or SMS.')},
+async share(){try{await navigator.share({text:card})}catch(x){if(x.name!=='AbortError')throw new Error('Sharing did not work. Use Copy message.')}},
+
+role(r){const P=lists.permissions;dialog(`<h2>${T(r?'Edit role':'Create role')}</h2><form>${text('label','Role name',r?.label,'required maxlength="40"')}<label>${T('Sees data of')}<select name="scope">${opt(Object.entries(lists.scopes).map(([k,n])=>[k,t(n)]),r?.scope||'school')}</select></label><fieldset><legend>${T('Can')}</legend>${P.map(p=>`<label class="c" data-s="${esc(p.scopes.join(' '))}"><input type="checkbox" name="${esc(p.id)}"${r?.perms.includes(p.id)?' checked':''}>${T(p.label)}</label>`).join('')}</fieldset>${end()}</form>`,v=>api('roles.save',{id:r?.id,label:v.label,scope:v.scope,permissions:P.filter(p=>v[p.id]&&p.scopes.includes(v.scope)).map(p=>p.id)}).then(relist));
+  const sc=$('#dlg [name=scope]'),show=()=>$$('#dlg [data-s]').forEach(e=>e.hidden=!e.dataset.s.split(' ').includes(sc.value));sc.onchange=show;show()},
+delr(r){confirmIt(t('Delete the role {0}?',rl(r.label)),'Delete',()=>api('roles.delete',{id:r.id}).then(relist),'bad')},
+
+async backup(_,i,b){const out={app:'KSBSG Rajya Puraskar 2K26',made_at:new Date().toISOString(),tables:{}},say=m=>{if($('#bk'))$('#bk').textContent=m};let n=0;b.disabled=true;busyData=true;
+  try{for(const x of['districts','schools','users','centres','subjects','duties','candidates','marks','history']){const a=out.tables[x]=[];let after='';do{const r=await api('backup.page',{table:x,after});a.push(...r.rows);n+=r.rows.length;after=r.next;say(t('{0} rows',num(n)))}while(after)}
+    await saveFile(`rajya-puraskar-backup-${stamp()}.json`,'application/json',JSON.stringify(out));say(t('Backup saved: {0} rows',num(n)))}
+  catch(x){say('');throw x}finally{b.disabled=false;busyData=false}},
+wipe(){dialog(`<h2>${T('Delete all data?')}</h2><p class="fail">${T('Every child, mark, unit and centre will be removed. This cannot be undone. Download a full backup first.')}</p><form>${text('confirm','Type DELETE ALL','','required autocomplete="off"')}<button class="bad">${T('Delete all data')}</button>${close()}</form>`,async v=>{if(v.confirm!=='DELETE ALL')throw new Error('Type DELETE ALL to confirm');await api('data.wipe',v);pics.clear();await relist()})},
+mypin(){dialog(`<h2>${T('Change PIN')}</h2><form>${pinFields('Current PIN')}${end()}</form>`,async v=>{await changePin(v);await vault(v.pin)})},
+async out(){const ex=me?.scope==='examiner',go=async()=>{const k=token();if(ex)await soon((async()=>window.RPMarks?.signOut?.())(),4000);clear();login();if(k)raw('rp_logout',{p_token:k}).catch(()=>{})};
+  const n=ex&&await soon((async()=>window.RPMarks?.pending?.())(),4000)||0;
+  if(!n)return go();sure=go;dialog(`<h2>${T('Sign out?')}</h2><p>${T('{0} marks on this phone are not sent yet. They stay safe on this phone and are sent after you sign in again with internet.',n)}</p><div class="bar">${button('sure','Sign out',undefined,'pri')}${close()}</div>`)},
+sure(){return sure()},again2(){return me&&lists&&tab?draw({fresh:1}):start()},tologin(){clear();login()}};
+
+// one examiner, one centre, any number of items: the ticks are what this person should have
+function dutyForm(user,centre){const S=lists.subjects,had=rows.all,of=(u,c)=>had.filter(d=>d.user_id===u&&String(d.centre_id)===String(c)).map(d=>String(d.subject_id));
+  dialog(`<h2>${T('Give examiner')}</h2><form><label>${T('Examiner')}${pick('user_id',people(lists.examiners),user,T('Choose'),'required')}</label><label>${T('Centre')}${pick('centre_id',rows.c,centre,T('Choose'),'required')}</label><fieldset><legend>${T('Items')}</legend><label class="c"><input type="checkbox" id="every">${T('All items')}</label>${S.map(s=>`<label class="c"><input type="checkbox" data-s="${esc(s.id)}">${esc(s.name)}</label>`).join('')}</fieldset>${end()}</form>`,async(v,fm)=>{
+    const u=v.user_id,c=v.centre_id,now=of(u,c),want=$$('[data-s]:checked',fm).map(x=>x.dataset.s);if(!want.length&&!now.length)throw new Error('Choose at least one item.');
+    for(const s of S){const id=String(s.id),a={user_id:u,centre_id:c,subject_id:s.id};   // had is kept right, so a retry after a lost connection goes on where it stopped
+      if(want.includes(id)&&!now.includes(id)){await api('duties.add',a);had.push(a)}else if(!want.includes(id)&&now.includes(id)){await api('duties.remove',a);had.splice(had.findIndex(d=>d.user_id===u&&String(d.centre_id)===String(c)&&String(d.subject_id)===id),1)}}});
+  const fm=$('#dlg form'),e=fm.elements,boxes=$$('[data-s]',fm),tick=()=>{const h=of(e.user_id.value,e.centre_id.value);boxes.forEach(x=>x.checked=h.includes(x.dataset.s));sum()},sum=()=>$('#every').checked=boxes.every(x=>x.checked);
+  e.user_id.onchange=e.centre_id.onchange=tick;$('#every').onchange=x=>boxes.forEach(b=>b.checked=x.target.checked);boxes.forEach(b=>b.onchange=sum);tick()}
+
+/* ---------- frame ---------- */
+const tabs=()=>off?['Marks']:[has('insights.view')&&'Dashboard',field()&&'Marks',has('candidates.view')&&'Candidates',me.main&&!field()&&'Marks',has('results.view')&&'Results',has('subjects.manage')&&'Items',has('centres.manage')&&'Centres',has('schools.manage')&&'Units',(isState()||has('teachers.manage'))&&'Users',isState()&&'Roles',has('settings.manage')&&'Dates',isState()&&'Data'].filter(Boolean);
+const tabName=x=>x==='Candidates'?'Children':x==='Marks'&&!field()?'Correct a mark':x==='Users'&&!isState()?'Teachers':x;
+const nav=()=>{const n=$('#nav');n.innerHTML=tabs().map(x=>`<button type="button" data-t="${x}"${x===tab?' aria-current="page"':''}>${T(tabName(x))}</button>`).join('');const b=$('[aria-current]',n);if(b)n.scrollLeft=b.offsetLeft-n.offsetLeft-(n.clientWidth-b.offsetWidth)/2};
+const header=()=>{$('#who').textContent=me?`${me.name}, ${rl(me.role_label)} (${me.bsg_id})${off?' · '+t('No internet'):''}`:'';$('#out').hidden=!me&&screen!=='force';$('#cp').hidden=!me||off};
+const leaveModule=()=>{if(shown==='Marks')try{window.RPMarks?.close?.()}catch(x){console.warn(x)}};
+function show(v){leaveModule();rows=v.rows||[];$('#main').innerHTML=v.h;v.after?.()}
+const loading=()=>$('#main').innerHTML=`<p class="work">${T('Loading…')}</p>`;
+const couldNot=(m='')=>{leaveModule();screen='fail';shown='';note=m;$('#main').innerHTML=`<h2>${T('Could not open the page')}</h2><p>${T(m||'Could not connect. Try again.')}</p><div class="bar">${button('again2','Try again',undefined,'pri')}${me?'':button('tologin','Sign in')}</div>`};
+async function draw(o={}){if(!me)return;const n=++seq,now=tab,main=$('#main'),old=document.activeElement?.id;nav();if(o.fresh){leaveModule();shown='';loading()}else main.classList.add('wait');
+  try{const[v]=await Promise.all([V[now](),!off&&Date.now()-meAt>60000?getMe():0]);if(n!==seq||!me)return;screen='app';shown=now;show(v);nav();if(o.top||o.fresh)scrollTo(0,0);const e=old&&document.getElementById(old);if(e&&main.contains(e)&&(e.tagName!=='INPUT'||matchMedia('(pointer:fine)').matches))e.focus({preventScroll:true})}
+  catch(x){if(n!==seq||!me)return;if(shown===now)fail(x);else couldNot(x.message)}finally{if(n===seq)main.classList.remove('wait')}}
+async function getMe(){const tk=token(),r=await api('me');if(tk!==token())throw new Error(SAY.signin);me=r.me;set=r.settings||{};meAt=Date.now();if(!tabs().includes(tab))tab=tabs()[0];header();return r}
+function setFilter(k,v){f[k]=v;page=0;if(k==='dist')f.unit='';if(k==='q')f.kid=null;return draw()}
+
+// forgets everything that belongs to the person who was signed in
+function clear(){leaveModule();try{window.RPImport?.reset?.()}catch{}keep(null);store('sessionStorage',HK,null);seq++;me=set=lists=creds=null;shown=tab='';off=false;seen={};rows=[];f={};page=0;picks={};card='';busyData=false;pics.clear();for(const id in up)delete up[id];if($('#dlg').open)$('#dlg').close();$('#dlg').innerHTML=''}
+const front=(name,h)=>{screen=name;$('#nav').innerHTML='';$('#main').classList.remove('wait');$('#main').innerHTML=h;header()};
+const privacy=()=>`<p><a href="privacy.html">${T('Privacy policy')}</a></p>`,alertLine=m=>`<p class="fail" id="note" role="alert">${T(m)}</p>`;
+function login(m=''){note=m;front('login',`<h2>${T('Sign in')}</h2><p>${T('For authorised officials only.')}</p><form id="login">${bsgInput(store('localStorage',BK)||'')}${pinInput('pin','PIN (4 digits)','current-password')}<button class="pri">${T('Sign in')}</button></form>${alertLine(m)}${privacy()}`)}
+function setup(m=''){note=m;front('setup',`<h2>${T('Set the main admin PIN')}</h2><p>${T('Choose a PIN of 4 digits and type it twice. Keep it secret.')}</p><form id="setup">${pinFields()}<button class="pri">${T('Save PIN')}</button></form>${alertLine(m)}<p>${button('tologin','Go to sign in')}</p>`)}
+function forceChange(m=''){leaveModule();note=m;me=null;shown='';if($('#dlg').open)$('#dlg').close();front('force',`<h2>${T('Set your own PIN')}</h2><p>${T('Change the one time PIN before you continue.')}</p><form id="newpin">${pinFields('One time PIN')}<button class="pri">${T('Save PIN')}</button></form>${alertLine(m)}`)}
+function notConnected(){front('off',`<h2>${T('Not connected yet')}</h2><p>${T('The database is not connected. Sign-in will open here once it is set up.')}</p>${privacy()}`)}
+
 // the fixed text outside #main
-function chrome(){document.documentElement.lang=I18N.lang;$('#h1').textContent=t('KSBSG Rajya Puraskar 2K26 Admin');$('#cp').textContent=t('Change PIN');$('#out').textContent=t('Sign out');$('#lang').setAttribute('aria-label',t('Language'));
-  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===I18N.lang))}
+function chrome(){document.documentElement.lang=I18N.lang;document.title=$('#h1').textContent=t('KSBSG Rajya Puraskar 2K26');$('#cp').textContent=t('Change PIN');$('#out').textContent=t('Sign out');$('#lang').setAttribute('aria-label',t('Language'));
+  $$('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===I18N.lang))}
 // Redraws the screen in the other language from what was already fetched; anything typed stays as it was.
-async function setLang(l){if(l===I18N.lang||$('[data-a=savem]')?.disabled)return;I18N.set(l);chrome();$('#toast').style.display='none';
-  const boxes=()=>[...$('#main').querySelectorAll('input,select')],key=e=>e.dataset.m||e.id||e.name,was=new Map(boxes().map(e=>[key(e),{value:e.value,saved:e.defaultValue,checked:e.checked,border:e.style.borderColor}]));
-  if(me&&whoIs)header();
-  if(screen==='login')login(note);else if(screen==='force')forceChange();else if(screen==='off')notConnected();else if(screen==='fail')couldNot();
-  else if(screen==='load')$('#main').innerHTML=`<p>${t('Loading…')}</p>`;
-  else{nav();if(shown!==tab)return;replay=true;try{const h=await V[shown]();$('#main').innerHTML=h}catch(x){fail(x)}finally{replay=false}}
-  for(const e of boxes()){const w=was.get(key(e));if(!w)continue;if(e.dataset.m){e.defaultValue=w.saved;e.style.borderColor=w.border}e.value=w.value;if(e.type==='checkbox')e.checked=w.checked}}
-async function start(){seen={};whoIs=false;if(!token())return login();try{const w=await rpc('rp_whoami',{p_token:token()});if(!w)throw new Error(SAY.signin);if(w.must_change)return forceChange();const r=await api('me');me=r.me;set=r.settings;await reload();tab=tabs()[0];f={};page=0;whoIs=true;header();$('#out').hidden=false;$('#cp').hidden=false;draw()}catch(x){await signOut();login(x.message)}}
-document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l)return setLang(b.dataset.l);if((b.id==='out'||b.dataset.t||b.dataset.a==='prev'||b.dataset.a==='next')&&!leave())return;if(b.id==='out'){await signOut();return login()}if(b.dataset.t){tab=b.dataset.t;page=0;f={};return draw()}if(b.dataset.a){const i=b.dataset.i;try{await A[b.dataset.a](i===undefined?undefined:rows[i],i)}catch(x){fail(x)}}});
-document.addEventListener('submit',async e=>{if(e.target.id==='login'){e.preventDefault();const v=vals(e.target),bsg=(/^[0-9]/.test(v.bsg)?'BSG':'')+v.bsg.toUpperCase();try{const r=await rpc('rp_login',{p_bsg:bsg,p_pin:v.pin});keep(r.token);start()}catch(x){login(x.message)}}
-  if(e.target.id==='newpin'){e.preventDefault();try{await changePin(vals(e.target));toast(t('PIN changed'));start()}catch(x){fail(x)}}
-  if(e.target.id==='dates'){e.preventDefault();const v=vals(e.target);for(const k of['entry_until','changes_from','changes_until'])v[k]=v[k]?new Date(v[k]).toISOString():null;v.total_pass_mark=Number(v.total_pass_mark)||0;try{await api('settings.save',v);toast(t('Saved'));draw()}catch(x){fail(x)}}});
-document.addEventListener('change',async e=>{const el=e.target;if(['q','st','sub','res'].includes(el.id)){if(!leave()){el.value=el.id==='sub'?f.subj.id:f[el.id]||'';return}f[el.id]=el.value.trim();page=0;return draw()}
-  if(el.dataset.m)el.style.borderColor=''});
-chrome();$('#main').innerHTML=`<p>${t('Loading…')}</p>`;
-if(!window.SUPABASE_URL||!window.SUPABASE_KEY||!window.SCRIPT_URL)notConnected();
-else{sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_KEY);start()}
+async function setLang(l){if(l===I18N.lang)return;I18N.set(l);chrome();header();$('#toast').style.display='none';
+  const boxes=()=>[...$('#main').querySelectorAll('input:not([type=file]),select')].filter(e=>(e.id||e.name)&&!e.closest('#mod')),key=e=>e.name||e.id,was=new Map(boxes().map(e=>[key(e),e.value]));
+  if(screen==='login')login(note);else if(screen==='setup')setup(note);else if(screen==='force')forceChange(note);else if(screen==='off')notConnected();else if(screen==='fail'){couldNot(note);if(me)nav()}
+  else if(screen==='load')loading();
+  else{nav();if(shown!==tab||busyData)return;const n=seq,ins=f.ins,at=f.insAt;replay=true;try{const v=await V[shown]();if(n!==seq)return;show(v);if(ins&&shown==='Dashboard'){f.ins=ins;f.insAt=at;paintDash()}}catch(x){fail(x)}finally{replay=false}}
+  for(const e of boxes())if(was.has(key(e)))e.value=was.get(key(e))}
+
+/* ---------- start, sign in, lock ---------- */
+async function start(){const tk=token();if(!tk)return login(note);screen='load';loading();
+  try{const w=await rpc('rp_whoami',{p_token:tk});if(token()!==tk)return;if(!w||w.active===false){clear();return login(SAY.signin)}if(w.must_change)return forceChange();
+    seen={};off=false;f={};page=0;shown=tab='';const[r]=await Promise.all([getMe(),reload()]);if(token()!==tk)return;store('localStorage',BK,r.me.bsg_id);
+    if(creds){const p=creds;creds=null;await vault(p)}
+    return tab?draw({fresh:1}):couldNot('This login has no role yet. Ask the state office.')}
+  catch(x){if(token()!==tk||screen==='force')return;me=null;header();couldNot(x.message)}}
+async function signIn(v){const bsg=normal(v.bsg),pin=v.pin;let r;
+  try{r=await rpc('rp_login',{p_bsg:bsg,p_pin:pin,p_device:device()},20000)}
+  catch(x){if(!(x.offline||x.down)||!window.RPMarks?.offlineLogin)throw x;let o;
+    try{o=await RPMarks.offlineLogin({bsg,pin})}catch(y){throw x.down?x:y}
+    clear();keep(o.token);me={perms:[],...o.me};set={};off=true;tab='Marks';store('localStorage',BK,bsg);header();return draw({fresh:1})}
+  clear();keep(r.token);store('localStorage',BK,bsg);creds=pin;note='';return r.must_change?forceChange():start()}
+// back on the network after an offline sign-in: the marks page keeps running, only the frame catches up
+addEventListener('online',async()=>{if(!off||!me)return;try{await getMe();await reload();off=false;header();nav()}catch(x){console.warn(x)}});
+function lock(){if(!token())return;clear();login('Locked because the page was not used for 15 minutes. Sign in again.')}
+let away;const stale=()=>{const h=Number(store('sessionStorage',HK));store('sessionStorage',HK,null);return h>0&&Date.now()-h>LOCK};
+document.addEventListener('visibilitychange',()=>{clearTimeout(away);if(document.visibilityState==='hidden'){if(token()){store('sessionStorage',HK,Date.now());away=setTimeout(lock,LOCK+1000)}}else if(stale())lock()});
+function takeCode(){const m=/[#&]setup=([^&]+)/.exec(location.hash);if(!m)return false;try{code=decodeURIComponent(m[1])}catch{code=m[1]}
+  try{history.replaceState(null,'',location.pathname+location.search)}catch{location.hash=''}return true}
+addEventListener('hashchange',()=>{if(sb&&takeCode()){clear();setup()}});
+
+// what happens inside #mod belongs to marks.js or import.js
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.closest('#mod'))return;const d=b.dataset;if(d.l)return setLang(d.l);
+  if(d.t){tab=d.t;page=0;f={};return draw({fresh:1})}
+  if(d.a&&A[d.a])try{await A[d.a](d.i===undefined?undefined:rows[d.i],d.i,b)}catch(x){fail(x)}});
+document.addEventListener('submit',async e=>{const fm=e.target;if(!['login','newpin','setup','dates'].includes(fm.id))return;e.preventDefault();const b=$('button.pri',fm),v=vals(fm);if(b.disabled)return;b.disabled=true;
+  try{
+    if(fm.id==='login')await signIn(v);
+    if(fm.id==='newpin'){await changePin(v);creds=v.pin;toast(t('PIN changed'));await start()}
+    if(fm.id==='setup'){same(v);const d=await raw('rp_setup',{p_code:code,p_pin:v.pin});if(d?.error)throw new Error(d.error==='weak'?'Choose a harder PIN, not one like 1234 or 1111.':SAY[d.error]||d.error);code='';clear();keep(d.token);await start()}
+    if(fm.id==='dates'){for(const k of['entry_until','changes_from','changes_until','publish_at'])v[k]=iso(v[k]);if(v.changes_from&&v.changes_until&&v.changes_until<=v.changes_from)throw new Error('The end must be after the start');await api('settings.save',v);await getMe();toast(t('Saved'));draw()}
+  }catch(x){if(fm.isConnected&&$('#note')){note=x.message;$('#note').textContent=t(note);if(fm.id==='login'){fm.elements.pin.value='';fm.elements.pin.focus()}}else fail(x)}b.disabled=false});
+document.addEventListener('input',e=>{const id=e.target.dataset.find,p=picks[id];if(!p)return;const s=document.getElementById(id),q=e.target.value.trim().toLowerCase(),l=p.list.filter(x=>x.name.toLowerCase().includes(q)),v=s.value;s.innerHTML=opts(l,q&&l.length===1?l[0].id:v,p.first);if(s.value!==v)s.dispatchEvent(new Event('change',{bubbles:true}))});
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset;if(el.closest('#mod'))return;
+  if(d.up){const file=el.files[0];if(!file)return;if($('#dlg').open)$('#dlg').close();return upload(d.up,file,d.n)}
+  if(d.units!==undefined)return repick(el.form.elements.school_id,units(el.value||'-'));
+  if(d.p){f[d.p]=el.value;return paintDash()}
+  if(d.f){const v=el.value.trim();if(v!==(f[d.f]||''))setFilter(d.f,v)}});
+chrome();loading();const link=takeCode();
+if(!window.SUPABASE_URL||!window.SUPABASE_KEY)notConnected();
+else{sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  if(link){keep(null);setup()}else if(token()&&stale())lock();else start()}
 }</script></body></html>
